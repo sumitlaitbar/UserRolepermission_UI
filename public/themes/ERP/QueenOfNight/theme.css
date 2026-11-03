@@ -1,0 +1,34 @@
+:root {
+  --application-background: #f8fbff;
+  --primary: #2d3e52;
+  --primary-hover: #2d3e52;
+  --secondary: #c4c4c4;
+  --secondary-hover: #c4c4c41a;
+  --danger: #c50606;
+  --danger-hover: #eb0f0f;
+  --warning: #f9aeae;
+  --warning-hover: #f1818198;
+  --dark: #000000;
+  --info: #0076ba;
+  --info-hover: #0faeef;
+
+  --table-row-hover: #e5eaed;
+  --table-row-select: #e5eaed;
+  --selected-file-primary: #e5eaed80;
+
+  --btngroup-primary: #f9ffff;
+  --btngroup-text-primary: #0f0f0f;
+  --btngroup-primary-hover: #2d3e521a;
+  --btngroup-text-primary-hover: #2d3e52;
+
+  --text-primary: #2d3e52;
+  --text-primary-hover: #2d3e521a;
+  --datalist-connector: #2d3e5267;
+  --text-white: #fff;
+  --text-dark: #000000;
+  --text-warning: #c50606;
+
+  --default-toggle: #a4ced1;
+  --toggled: #a4ced1;
+  --table-background: #fafafa;
+}

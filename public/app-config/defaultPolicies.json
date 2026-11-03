@@ -1,0 +1,278 @@
+{
+  "JV_LOG_FILTER_SEARCH_ser": {
+    "editable": true,
+    "visible": true
+  },
+  "JV_LOG_FILTER_FILTERBTN_btn": {
+    "editable": true,
+    "visible": true
+  },
+  "JV_LOG_SUMMARY_COUNT_TOTAL_JV_sec": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_LOG_CREATE_MANUAL_TDS_ORGNIZATION_UNIT_ID_sel": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_LOG_ID_col": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_LOG_TYPE_col": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_LOG_TRANSACTION_DATE_col": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_LOG_STATUS_col": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_LOG_AMOUNT_col": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_LOG_FROM_BUSINESS_PARTNER_col": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_LOG_TO_BUSINESS_PARTNER_col": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_LOG_FROM_LOCATION_col": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_LOG_TO_LOCATION_col": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_LOG_TABS_sec": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_LOG_TAB_ALL_tab": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_LOG_TAB_MANUAL_TDS_tab": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_LOG_TAB_CUSTOMER_TRANSFER_tab": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_LOG_TAB_WRITE_OFF_BACK_tab": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_LOG_TAB_BAD_DEBT_tab": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_CREATE_MANUAL_TDS_CUSTOMER_ser": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_CREATE_MANUAL_TDS_TRANSACTION_DATE_dte": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_CREATE_MANUAL_TDS_AMOUNT_txt": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_CREATE_MANUAL_TDS_NARRATION_txt": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_CREATE_MANUAL_TDS_DESCRIPTION_txt": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_DETAILS_DOCUMENT_ID_col": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_DETAILS_DOCUMENT_NUMBER_col": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_DETAILS_DOCUMENT_DATE_col": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_DETAILS_DOCUMENT_AMOUNT_col": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_DETAILS_DOCUMENT_LINE_NUMBER_col": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_DETAILS_DOCUMENT_LINE_ID_col": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_CREATE_CUSTOMER_TRANSFER_DEPOT_sel": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_CREATE_CUSTOMER_TRANSFER_FROM_CUSTOMER_ser": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_CREATE_CUSTOMER_TRANSFER_TO_CUSTOMER_ser": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_CREATE_CUSTOMER_TRANSFER_DOCUMENTS_tbl": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_CREATE_CUSTOMER_TRANSFER_NARRATION_txt": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_CREATE_CUSTOMER_TRANSFER_DESCRIPTION_txt": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_CREATE_WRITE_OFF_DEPOT_sel": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_CREATE_WRITE_OFF_CUSTOMER_ser": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_CREATE_WRITE_OFF_AMOUNT_txt": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_CREATE_WRITE_OFF_DOCUMENTS_tbl": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_CREATE_WRITE_OFF_NARRATION_txt": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_CREATE_WRITE_OFF_DESCRIPTION_txt": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_CREATE_WRITE_BACK_DEPOT_sel": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_CREATE_WRITE_BACK_CUSTOMER_ser": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_CREATE_WRITE_BACK_AMOUNT_txt": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_CREATE_WRITE_BACK_DOCUMENTS_tbl": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_CREATE_WRITE_BACK_NARRATION_txt": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_CREATE_WRITE_BACK_DESCRIPTION_txt": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_CREATE_BAD_DEBT_DEPOT_sel": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_CREATE_BAD_DEBT_CUSTOMER_ser": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_CREATE_BAD_DEBT_DOCUMENTS_tbl": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_CREATE_BAD_DEBT_NARRATION_txt": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_CREATE_BAD_DEBT_DESCRIPTION_txt": {
+    "editable": false,
+    "visible": true
+  },
+  "JV_LOG_CREATE_MANUAL_TDS_POPUP_sec": {
+    "editable": false,
+    "visible": false
+  },
+  "JV_LOG_CREATE_CUSTOMER_TRANSFER_POPUP_sec": {
+    "editable": false,
+    "visible": false
+  },
+  "JV_LOG_CREATE_WRITE_OFF_POPUP_sec": {
+    "editable": false,
+    "visible": false
+  },
+  "JV_LOG_CREATE_WRITE_BACK_POPUP_sec": {
+    "editable": false,
+    "visible": false
+  },
+  "JV_LOG_CREATE_BAD_DEBT_POPUP_sec": {
+    "editable": false,
+    "visible": false
+  },
+  "JV_LOG_CREATE_NEW_btn": {
+    "editable": false,
+    "visible": false
+  },
+  "JV_LOG_CREATE_MANUAL_TDS_btn": {
+    "editable": false,
+    "visible": false
+  },
+  "JV_LOG_CREATE_CUSTOMER_TRANSFER_btn": {
+    "editable": false,
+    "visible": false
+  },
+  "JV_LOG_CREATE_BAD_DEBT_btn": {
+    "editable": false,
+    "visible": false
+  },
+  "JV_CREATE_MANUAL_TDS_SUBMIT_btn": {
+    "editable": false,
+    "visible": false
+  },
+  "JV_CREATE_CUSTOMER_TRANSFER_SUBMIT_btn": {
+    "editable": false,
+    "visible": false
+  },
+  "JV_CREATE_BAD_DEBT_SUBMIT_btn": {
+    "editable": false,
+    "visible": false
+  },
+  "JV_DETAILS_APPROVE_btn": {
+    "editable": false,
+    "visible": false
+  },
+  "JV_DETAILS_REJECT_btn": {
+    "editable": false,
+    "visible": false
+  },
+  "JV_LOG_MENU_CANCEL_JV_btn": {
+    "editable": false,
+    "visible": false
+  },
+  "JV_DETAILS_CANCEL_btn": {
+    "editable": false,
+    "visible": false
+  }
+}

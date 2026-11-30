@@ -1,10 +1,90 @@
-import DsSingleSelect from "@/lib/Components/DsComponents/DsSelect/DsSingleSelect";
+"use client";
+
+import { useMemo, useState } from "react";
+
+import Apps from "./app/App";
+import Organization from "./organization/Organization";
+import Role from "./role/Role";
+
+import styles from "./UserRolePermissionPage.module.css";
+
+import { useUserRolePermissionContext } from "../context/UserRolePermissionContext";
+
+import SearchUser from "./search-by-user/SearchUser";
+import UserData from "./permission-table/UserData";
+
+import AddUserRolePopup from "./user-role-permission-popup/add-user/AddUserRolePopup";
+import DsButton from "@/lib/Elements/DsComponents/DsButtons/DsButton";
+import IconFactory from "@/lib/Elements/IconComponent";
+import DsApplication from "@/lib/Elements/ERPComponents/DsApplicationComponents/DsApplication";
+import useOrganizationId from "../hooks/useOrganizationId";
 
 export const UserRolePermissionPage = () => {
+  const { context } = useUserRolePermissionContext();
+
+  const { selectedRoles } = context;
+
+  const [isAddPopupOpen, setIsAddPopupOpen] = useState(false);
+
+  const organizationId = useOrganizationId();
+
+  console.log("OrganizationId log page", organizationId);
+
+  const roleIds = useMemo(
+    () => selectedRoles.flatMap((role) => String(role.value).split(",").filter(Boolean)),
+    [selectedRoles]
+  );
   return (
-    <div>
-      <h1>User Role Permission Page</h1>
-      <DsSingleSelect id="organization" label="Organization" placeholder="Select Organization" />
-    </div>
+    <DsApplication
+      appTitle="User Role Permission"
+      appMenu={
+        <div className={styles.applicationMenu}>
+          <SearchUser />
+          <DsButton
+            id="NewButton"
+            label="New"
+            buttonSize="btnMedium"
+            buttonColor="btnPrimary"
+            buttonViewStyle="btnOutlined"
+            className={styles.NewButton}
+            startIcon={
+              <IconFactory
+                className={styles.NewButton}
+                name="add"
+              />
+            }
+            onClick={() => setIsAddPopupOpen(true)}
+            disable={organizationId === undefined}
+          />
+        </div>
+      }
+    >
+      <div className={styles.DropdownContainer}>
+        <div className={styles.filterField}>
+          <label className={styles.filterLabel} htmlFor="Organization">
+            Organization
+          </label>
+          <Organization />
+        </div>
+        <div className={styles.filterField}>
+          <label className={styles.filterLabel} htmlFor="Role">
+            Role
+          </label>
+          <Role organizationId={organizationId} />
+        </div>
+        <div className={styles.filterField}>
+          <label className={styles.filterLabel} htmlFor="Apps">
+            Application
+          </label>
+          <Apps organizationId={organizationId} roleIds={roleIds} />
+        </div>
+      </div>
+
+      <div className={styles.maintable}>
+        <UserData />
+      </div>
+
+      <AddUserRolePopup isOpen={isAddPopupOpen} onClose={() => setIsAddPopupOpen(false)} />
+    </DsApplication>
   );
 };

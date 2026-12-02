@@ -8,7 +8,7 @@ import {
 } from "@/User-Role-Permission/services/permission-table/UserDataService";
 
 import { getOrganizationUnit } from "@/User-Role-Permission/services/permission-table/OrganizationUnitService";
-
+import styles from "./Userdata.module.css";
 import { useUserRolePermissionContext } from "@/User-Role-Permission/context/UserRolePermissionContext";
 
 import EditUserRolePopup from "../user-role-permission-popup/edit-user/EditUserRolePopup";
@@ -17,9 +17,10 @@ import Loader from "@/lib/Elements/DsComponents/DsLoader/loader";
 import TableData from "./Table";
 import { UserTableRow } from "@/User-Role-Permission/types/type";
 import useOrganizationId from "@/User-Role-Permission/hooks/useOrganizationId";
+import { getUsers } from "@/User-Role-Permission/services/search-by-user/searchUserService";
 
 // eslint-disable-next-line max-lines-per-function
-const UserData = () => {
+const UserData = ({}) => {
   const { context, ActionContext } = useUserRolePermissionContext();
 
   const {
@@ -34,6 +35,7 @@ const UserData = () => {
     selectedEditUserId,
     organizationUnits,
     searchedUsers,
+    refreshKey, // Access refreshKey from the context
   } = context;
 
   const {
@@ -44,31 +46,7 @@ const UserData = () => {
     setIsLoading,
     setSelectedEditUserId,
     setOrganizationUnits,
-    setSearchedUsers,
   } = ActionContext;
-
-  const filteredUsers = useMemo(() => {
-    const term = searchedUsers.trim().toLowerCase();
-
-    if (!term) return users;
-
-    return users.filter((user) => {
-      const fullName = [user.firstName, user.middleName, user.lastName]
-        .filter(Boolean)
-        .join(" ")
-        .toLowerCase();
-
-      const displayName = user.displayName?.trim().toLowerCase() ?? "";
-      const domainId = user.domainId?.toLowerCase() ?? "";
-
-      return (
-        displayName.includes(term) ||
-        fullName.includes(term) ||
-        domainId.includes(term) ||
-        String(user.personId).includes(term)
-      );
-    });
-  }, [users, searchedUsers]);
 
   // Store user-to-organization-unit assignments.
   const [userAssignments, setUserAssignments] = useState<
@@ -84,7 +62,6 @@ const UserData = () => {
 
   // Handle Edit icon click.
   const handleEditUser = (userId: number) => {
-    console.log("PARENT RECEIVED USER ID:", userId);
     setSelectedEditUserId(userId);
   };
 
@@ -132,8 +109,6 @@ const UserData = () => {
 
         if (!isMounted) return;
 
-        console.log("   :", units);
-
         setOrganizationUnits(units);
         setUnitsOrganizationId(organizationId);
       } catch (error) {
@@ -165,6 +140,15 @@ const UserData = () => {
       try {
         setIsLoading(true);
 
+        if (searchedUsers && searchedUsers.trim() !== "") {
+          const response = await getUsers({ searchTerm: searchedUsers.trim() });
+          if (isMounted) {
+            setUsers(response.items ?? []);
+            setTotalCount(response.totalCount ?? 0);
+          }
+          return;
+        }
+
         const roleIds = selectedRoles.flatMap((role) =>
           String(role.value).split(",").filter(Boolean)
         );
@@ -176,10 +160,6 @@ const UserData = () => {
             .map((value) => value.split("-")[0])
         );
 
-        console.log("Selected Organization ID:", organizationId);
-        console.log("Selected Role IDs:", roleIds);
-        console.log("Selected App IDs:", appIds);
-
         const response = await getAllusers({
           organizationId: organizationId ? String(organizationId) : undefined,
           roleIds,
@@ -189,21 +169,6 @@ const UserData = () => {
         });
 
         const fetchedUsers = response.items ?? [];
-
-        // Temporary debug log.
-        const duplicateUsers = fetchedUsers.filter(
-          (user, index, self) => self.findIndex((item) => item.personId === user.personId) !== index
-        );
-
-        console.log("Duplicate users:", duplicateUsers);
-
-        console.log("API Pagination:", {
-          itemsLength: response.items?.length,
-          totalCount: response.totalCount,
-          pageNumber: response.pageNumber,
-          pageSize: response.pageSize,
-          totalPages: response.totalPages,
-        });
 
         if (isMounted) {
           setUsers(fetchedUsers);
@@ -235,8 +200,10 @@ const UserData = () => {
     page,
     pageSize,
     setUsers,
+    refreshKey, // Include refreshKey in the dependency array
     setTotalCount,
     setIsLoading,
+    searchedUsers,
   ]);
 
   // Fetch assignments for users on the current page.
@@ -299,7 +266,7 @@ const UserData = () => {
 
   // Convert API users into table rows.
   const tableData: UserTableRow[] = useMemo(() => {
-    return (filteredUsers ?? []).flatMap((user) => {
+    return (users ?? []).flatMap((user) => {
       const fullName = [user.firstName, user.middleName, user.lastName]
         .map((name) => name?.trim())
         .filter(Boolean)
@@ -348,12 +315,12 @@ const UserData = () => {
         },
       ];
     });
-  }, [filteredUsers, organizationUnits, userAssignments]);
+  }, [users, organizationUnits, userAssignments]);
 
   return (
     <>
       {isLoading ? (
-        <Loader type="trail" label="Loading..." isPageLoader />
+        <Loader type="trail" label="Loading..." isPageLoader className={styles.loader} />
       ) : (
         <TableData
           data={tableData}

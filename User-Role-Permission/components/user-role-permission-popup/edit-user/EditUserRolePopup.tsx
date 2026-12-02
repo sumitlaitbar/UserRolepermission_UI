@@ -1,8 +1,10 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 
 import style from "./EditUserRolePopup.module.css";
+
+import styles from "./EditUserRolePopup.module.css";
 
 import {
   OrganizationUnit,
@@ -102,7 +104,7 @@ const EditUserRolePopup = ({
   onClose,
 }: EditUserRolePopupProps): React.ReactElement => {
   const { context } = useUserRolePermissionContext();
-  const { roleOptions, selectedOrganization } = context;
+  const { roleOptions } = context;
 
   // Store existing user-role assignments
   const [userRoleAssignments, setUserRoleAssignments] = useState<UserRoleApiResponse[]>([]);
@@ -116,7 +118,6 @@ const EditUserRolePopup = ({
   // Keep the popup loading until assignments and their apps have both loaded.
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
 
   // Get selected Organization ID
   const selectedOrganizationId = useOrganizationId();
@@ -131,6 +132,24 @@ const EditUserRolePopup = ({
       })),
     [organizationUnits]
   );
+
+  const handlePopupClose = useCallback(() => {
+    // Clear existing assignments
+    setUserRoleAssignments([]);
+
+    // Clear apps mapped against Role IDs
+    setAppsByRole({});
+
+    // Clear selected Organization Units
+    setSelectedUnitIds({});
+
+    // Reset loading and saving states
+    setIsLoading(true);
+    setIsSaving(false);
+
+    // Close popup
+    onClose();
+  }, [onClose]);
 
   // Open and close popup
   useEffect(() => {
@@ -148,7 +167,6 @@ const EditUserRolePopup = ({
     const fetchAssignmentsAndApps = async () => {
       try {
         setIsLoading(true);
-        setErrorMessage("");
         setUserRoleAssignments([]);
         setAppsByRole({});
 
@@ -175,14 +193,12 @@ const EditUserRolePopup = ({
         if (!isMounted) return;
 
         setAppsByRole(appResult.appsByRole);
-        setErrorMessage(appResult.errorMessage);
       } catch (error) {
         console.error("Error fetching user assignments:", error);
 
         if (isMounted) {
           setUserRoleAssignments([]);
           setSelectedUnitIds({});
-          setErrorMessage("Unable to load existing user assignments.");
         }
       } finally {
         if (isMounted) {
@@ -209,10 +225,7 @@ const EditUserRolePopup = ({
   // PATCH only changed assignments
   const handleEditUser = async () => {
     try {
-      setErrorMessage("");
-
       if (userRoleAssignments.length === 0) {
-        setErrorMessage("No existing role assignments found for this user.");
         return;
       }
 
@@ -228,7 +241,6 @@ const EditUserRolePopup = ({
         }));
 
       if (assignments.length === 0) {
-        setErrorMessage("No changes found.");
         return;
       }
 
@@ -239,7 +251,6 @@ const EditUserRolePopup = ({
             !isFinite(assignment.organizationUnitId) || assignment.organizationUnitId <= 0
         )
       ) {
-        setErrorMessage("Please select a valid organization unit for every assignment.");
         return;
       }
 
@@ -255,13 +266,9 @@ const EditUserRolePopup = ({
         throw new Error(response.message || "Unable to update assignments.");
       }
 
-      onClose();
+      handlePopupClose();
     } catch (error) {
       console.error("Error updating organization units:", error);
-
-      setErrorMessage(
-        error instanceof Error ? error.message : "Something went wrong while updating assignments."
-      );
     } finally {
       setIsSaving(false);
     }
@@ -279,13 +286,13 @@ const EditUserRolePopup = ({
       size="medium"
       type="standard"
       position="center"
-      onClose={onClose}
+      onClose={handlePopupClose}
     >
       <div className={style.editContainer}>
         {/* User Details */}
         <div className={style.userDetails}>
           <div className={style.userNameText}>
-            <DsName id={`edit-user-name-${userId}`} name={`User: ${userName}`} />
+            <DsName id={`edit-user-name-${userId}`} name={userName} />
           </div>
 
           <p style={{ font: "small-caption", color: "grey" }}>User ID: {userId}</p>
@@ -294,10 +301,9 @@ const EditUserRolePopup = ({
         {/* Assignments and Apps */}
         <div className={style.editContent}>
           {isPopupLoading ? (
-            <Loader type="trail" />
+            <Loader type="trail" label="Loading..." isPageLoader className={styles.loader} />
           ) : (
             <>
-              {errorMessage && <p className={style.errorMessage}>{errorMessage}</p>}
               {userRoleAssignments.map((assignment) => {
                 // Get Role Name
                 const roleName = roleOptions.find(
@@ -352,8 +358,6 @@ const EditUserRolePopup = ({
                   </div>
                 );
               })}
-
-              {errorMessage && <p className={style.errorMessage}>{errorMessage}</p>}
             </>
           )}
         </div>

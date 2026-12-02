@@ -15,8 +15,8 @@
 .applicationMenu {
   display: flex;
   align-items: center;
-  gap: 12px;
-  width: 400px;
+  gap: 25px;
+  width: 450px;
   max-width: 100%;
 }
 
@@ -42,7 +42,7 @@
   grid-template-columns: max-content minmax(0, 278px);
   align-items: start;
   height: 64px;
-  gap: 12px;
+  gap: 8px;
   flex: 0 1 auto;
   width: max-content;
   max-width: 100%;
@@ -109,10 +109,6 @@
   width: 12px !important;
   height: 12px !important;
 }
-.maintable {
-  margin-top: 5px;
-}
-
 @media (max-width: 640px) {
   .applicationMenu {
     width: 100%;

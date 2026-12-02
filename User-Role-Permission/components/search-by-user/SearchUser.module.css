@@ -21,6 +21,12 @@
   z-index: 10000 !important;
 }
 
+.searchField .fullWidthSearch {
+  width: 100% !important;
+  margin-right: 0;
+  box-shadow: none !important;
+}
+
 .searchField :global(fieldset) {
   position: relative !important;
   width: 100% !important;
@@ -29,22 +35,21 @@
   max-height: 30px !important;
   box-sizing: border-box;
   overflow: visible !important;
-  /* border: 1px solid var(--grey-200) !important; */
   border-radius: 22px !important;
   background-color: var(--background);
 }
 
-.searchField :global(fieldset > legend + div > div:first-child) {
-  position: absolute !important;
-  top: calc(100% + 6px);
-  left: 0;
-  z-index: 3;
-  max-width: 100%;
+.searchField :global(fieldset:hover),
+.searchField :global(fieldset:focus-within) {
+  border-color: var(--primary) !important;
+}
+
+.searchField :global(fieldset:hover > div:first-child svg path),
+.searchField :global(fieldset:focus-within > div:first-child svg path) {
+  fill: var(--primary) !important;
 }
 
 .searchField :global(input) {
-  padding-left: 25px !important;
-  padding-bottom: 5px !important;
   font-size: 12px !important;
   color: var(--bodytext) !important;
 }
@@ -54,20 +59,34 @@
   opacity: 1;
 }
 
-.searchIcon {
-  position: absolute;
-  left: 10px;
-  top: 50%;
-  transform: translateY(-50%);
+.searchField :global(fieldset > div:nth-child(3)) {
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--grey-500);
-  z-index: 2;
-  pointer-events: none;
+  flex: 0 0 1.5em;
+  width: 1.2em;
+  height: 1.3em;
+  border-radius: 50% !important;
+  cursor: pointer;
 }
 
-.searchIcon :global(svg) {
-  width: 14px;
-  height: 14px;
+.searchField :global(fieldset > div:nth-child(3) > div) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100% !important;
+  height: 100%;
+}
+
+.searchField :global(fieldset > div:nth-child(3) *) {
+  cursor: pointer;
+}
+
+.searchField :global(fieldset > div:nth-child(3):hover) {
+  background-color: var(--grey-100) !important;
+}
+
+.searchField :global(fieldset > div:nth-child(3):hover svg path) {
+  fill: var(--primary) !important;
 }

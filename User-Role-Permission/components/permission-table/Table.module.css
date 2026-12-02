@@ -1,30 +1,35 @@
-/* Main table wrapper */
+/* =========================================
+   MAIN TABLE WRAPPER
+========================================= */
+
 .tableComponent {
+  position: relative;
+  z-index: 0;
+
   margin-top: 0;
   padding-top: 0;
   margin-left: 15px;
   margin-right: 16px;
+
   min-width: 0;
   object-fit: contain;
 }
 
-/* Main table scroll container */
 .tableComponent :global(.table) {
   position: relative;
   isolation: isolate;
-  overflow: auto;
-  overscroll-behavior: contain;
-  scroll-behavior: auto;
+  overflow-x: auto;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scroll-behavior: smooth;
 }
 
-/* Table body */
-.tableComponent :global(.table .tbody) {
-  position: relative;
-  z-index: 0;
-}
+/* =========================================
+   STICKY TABLE HEADER
+========================================= */
 
-/* Sticky table header */
-.tableComponent :global(.table .thead) {
+/* Keep the sticky header opaque above virtualized rows. */
+.tableComponent :global(.table > .thead) {
   position: sticky;
   top: 0;
   z-index: 10;
@@ -32,14 +37,29 @@
   flex-shrink: 0;
 }
 
-/* Keep header cells above body content */
-.tableComponent :global(.table .thead .th) {
+/* Header row */
+.tableComponent :global(.table > .thead > .tr) {
   position: relative;
-  z-index: 11;
-  background-color: var(--grey-100);
+  z-index: 10;
 }
 
-/* User column */
+/* Header cells */
+.tableComponent :global(.table > .thead .th) {
+  position: relative;
+  z-index: 11;
+}
+
+/* Keep table body below the header */
+.tableComponent :global(.table > .tbody) {
+  position: relative;
+  z-index: 0;
+  flex-shrink: 0;
+}
+
+/* =========================================
+   USER COLUMN
+========================================= */
+
 .userColumn {
   flex: 0 0 450px;
   width: 450px;
@@ -56,7 +76,7 @@
   flex-direction: column;
   gap: 8px;
   min-width: 240px;
-  padding: 10px 10px;
+  padding: 10px;
   color: var(--bodytext);
   white-space: normal;
 }
@@ -64,7 +84,6 @@
 .userDetailsName {
   color: var(--text-primary);
   font-size: var(--font-12);
-  font-weight: 600;
 }
 
 .userDetailsRow {
@@ -79,7 +98,10 @@
   font-size: var(--font-12);
 }
 
-/* Organization Unit column */
+/* =========================================
+   ORGANIZATION UNIT COLUMN
+========================================= */
+
 .organizationUnitColumn {
   flex: 1 1 400px;
   width: 400px;
@@ -87,7 +109,6 @@
   white-space: nowrap !important;
 }
 
-/* Organization unit chips container */
 .organizationUnitSummary {
   display: flex;
   align-items: center;
@@ -98,7 +119,6 @@
   white-space: nowrap;
 }
 
-/* Visible organization unit chips */
 .organizationUnitChip {
   display: inline-block;
   flex: 0 0 auto;
@@ -112,14 +132,16 @@
   font-size: var(--font-12);
 }
 
-/* +N button wrapper */
+/* =========================================
+   MORE ORGANIZATION UNITS
+========================================= */
+
 .moreUnitsWrapper {
   flex-shrink: 0;
   display: flex;
   align-items: center;
 }
 
-/* +N button */
 .moreUnitsButton {
   flex: 0 0 auto;
   padding: 5px 8px;
@@ -138,7 +160,6 @@
   background: var(--text-primary-hover);
 }
 
-/* ContextMenu content */
 .moreUnitsList {
   display: flex;
   flex-direction: column;
@@ -152,7 +173,6 @@
   white-space: normal;
 }
 
-/* Popup units */
 .moreUnitsItem {
   display: block;
   width: 100%;
@@ -169,7 +189,10 @@
   white-space: normal;
 }
 
-/* Action column */
+/* =========================================
+   ACTION COLUMN
+========================================= */
+
 .ActionColumn {
   width: 160px;
   min-width: 160px;
@@ -179,7 +202,6 @@
   justify-content: center;
 }
 
-/* Edit icon */
 .editIcon {
   margin: 0 auto;
   display: flex;
@@ -199,7 +221,10 @@
   opacity: 0.45;
 }
 
-/* Pagination footer */
+/* =========================================
+   PAGINATION FOOTER
+========================================= */
+
 .paginationFooter {
   position: fixed;
   right: 0;
@@ -215,7 +240,10 @@
   margin-top: 0;
 }
 
-/* ContextMenu popup layer */
+/* =========================================
+   CONTEXT MENU
+========================================= */
+
 .remainingContextMenu {
   z-index: 10000 !important;
 }

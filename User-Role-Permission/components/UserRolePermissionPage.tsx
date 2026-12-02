@@ -20,15 +20,13 @@ import DsApplication from "@/lib/Elements/ERPComponents/DsApplicationComponents/
 import useOrganizationId from "../hooks/useOrganizationId";
 
 export const UserRolePermissionPage = () => {
-  const { context } = useUserRolePermissionContext();
-
+  const { context, ActionContext } = useUserRolePermissionContext();
+  const { setRefreshKey } = ActionContext;
   const { selectedRoles } = context;
 
   const [isAddPopupOpen, setIsAddPopupOpen] = useState(false);
 
   const organizationId = useOrganizationId();
-
-  console.log("OrganizationId log page", organizationId);
 
   const roleIds = useMemo(
     () => selectedRoles.flatMap((role) => String(role.value).split(",").filter(Boolean)),
@@ -47,12 +45,7 @@ export const UserRolePermissionPage = () => {
             buttonColor="btnPrimary"
             buttonViewStyle="btnOutlined"
             className={styles.NewButton}
-            startIcon={
-              <IconFactory
-                className={styles.NewButton}
-                name="add"
-              />
-            }
+            startIcon={<IconFactory className={styles.NewButton} name="add" />}
             onClick={() => setIsAddPopupOpen(true)}
             disable={organizationId === undefined}
           />
@@ -84,7 +77,11 @@ export const UserRolePermissionPage = () => {
         <UserData />
       </div>
 
-      <AddUserRolePopup isOpen={isAddPopupOpen} onClose={() => setIsAddPopupOpen(false)} />
+      <AddUserRolePopup
+        isOpen={isAddPopupOpen}
+        onClose={() => setIsAddPopupOpen(false)}
+        onRefresh={() => setRefreshKey((prev) => prev + 1)}
+      />
     </DsApplication>
   );
 };

@@ -3,7 +3,6 @@
 import React, { createContext, SetStateAction, useContext, useMemo, useState } from "react";
 import { OrganizationUnit, User } from "../types/type";
 import { DsSelectOption } from "@/lib/Elements/DsComponents/DsSelect/DsSingleSelect";
-import { datalistOptions } from "@/lib/Elements/DsComponents/DsInputs/DsDatalist";
 
 interface UserRolePermissionContextType {
   organizationOptions: DsSelectOption[];
@@ -20,6 +19,8 @@ interface UserRolePermissionContextType {
   searchedUsers: string;
 
   users: User[];
+
+  refreshKey: number; // Add refreshKey to the context
 
   page: number;
   pageSize: number;
@@ -49,6 +50,8 @@ interface UserRolePermissionActionContextType {
   setSearchedUsers: React.Dispatch<SetStateAction<string>>;
 
   setUsers: React.Dispatch<React.SetStateAction<User[]>>;
+
+  setRefreshKey: React.Dispatch<React.SetStateAction<number>>; // Add setRefreshKey to the action context
 
   setPage: React.Dispatch<React.SetStateAction<number>>;
   setPageSize: React.Dispatch<React.SetStateAction<number>>;
@@ -112,6 +115,8 @@ export const UserRolePermissionContextProvider: React.FC<{
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string>("");
 
+  const [refreshKey, setRefreshKey] = useState(0); // Refresh key state to trigger re-rendering of UserData component
+
   // State values
   const value = useMemo(
     () => ({
@@ -126,6 +131,7 @@ export const UserRolePermissionContextProvider: React.FC<{
 
       searchedUsers,
       users,
+      refreshKey, // Include refreshKey in the context value
 
       page,
       pageSize,
@@ -150,6 +156,7 @@ export const UserRolePermissionContextProvider: React.FC<{
 
       searchedUsers,
       users,
+      refreshKey, // Include refreshKey in the dependency array
 
       page,
       pageSize,
@@ -179,6 +186,8 @@ export const UserRolePermissionContextProvider: React.FC<{
       setSearchedUsers,
       setUsers,
 
+      setRefreshKey, // Include setRefreshKey in the action context
+
       setPage,
       setPageSize,
       setTotalCount,
@@ -204,6 +213,8 @@ export const UserRolePermissionContextProvider: React.FC<{
 
       setSearchedUsers,
       setUsers,
+
+      setRefreshKey, // Include setRefreshKey in the dependency array
 
       setPage,
       setPageSize,

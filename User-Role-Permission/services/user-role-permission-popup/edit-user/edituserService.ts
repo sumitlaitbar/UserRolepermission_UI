@@ -39,13 +39,16 @@ export const updateUserRoles = async (
 ): Promise<UpdateUserRoleResponse> => {
   try {
     const response = await fetch(
-      `${BASE_URL}/api/user-roles/${userId}`,
+      `${BASE_URL}/api/user-roles`,
       {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({
+          userId:userId,
+          assignments:payload.assignments
+      }),
       }
     );
 

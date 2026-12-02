@@ -1,12 +1,15 @@
 
 import { BASE_URL } from "@/User-Role-Permission/constants/env";
+ interface SearchParamsProps {
+  searchTerm: string;
+ }
+export const getUsers = async (filters:SearchParamsProps) => {
+  const params = new URLSearchParams();
 
-export const getUsers = async (searchTerm: string) => {
-  const params = new URLSearchParams({
-    searchTerm: searchTerm.trim(),
-    status: "ACTV",
-  });
-
+  if (filters.searchTerm) {
+    params.append("searchTerm", filters.searchTerm);
+  }
+   
   const url = `${BASE_URL}/api/users?${params.toString()}`;
 
   console.log("Calling User Search API:", url);

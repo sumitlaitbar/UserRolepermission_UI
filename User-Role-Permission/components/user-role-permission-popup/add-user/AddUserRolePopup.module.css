@@ -25,6 +25,7 @@
   position: sticky;
   z-index: 100;
   width: 100%;
+
   flex-shrink: 0;
 }
 
@@ -32,7 +33,7 @@
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
   align-items: start;
-  gap: 12px;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -159,15 +160,14 @@
 }
 
 /* Hover and focus */
-.addIcon:hover,
-.addIcon:focus-visible,
-.removeIcon:hover,
-.removeIcon:focus-visible {
+.addIcon:not(:disabled):hover,
+.addIcon:not(:disabled):focus-visible,
+.removeIcon:not(:disabled):hover,
+.removeIcon:not(:disabled):focus-visible {
   background: var(--primary);
   border-color: var(--primary);
   color: var(--text-white);
 }
-
 /* Icon sizing */
 .addIcon :global(div),
 .removeIcon :global(div) {
@@ -183,18 +183,20 @@
 }
 
 /* Icon hover color */
-.addIcon:hover :global(path),
-.addIcon:focus-visible :global(path),
-.removeIcon:hover :global(path),
-.removeIcon:focus-visible :global(path) {
+.addIcon:not(:disabled):hover :global(path),
+.addIcon:not(:disabled):focus-visible :global(path),
+.removeIcon:not(:disabled):hover :global(path),
+.removeIcon:not(:disabled):focus-visible :global(path) {
   fill: var(--text-white) !important;
 }
-
 /* Disabled button */
 .addIcon:disabled,
 .removeIcon:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+  background: transparent;
+  border-color: var(--primary);
+  color: var(--primary);
 }
 
 /* =========================================

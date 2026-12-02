@@ -1,0 +1,10 @@
+.loader > div {
+  width: 1.7em;
+  height: 1.7em;
+}
+
+.loader > div > span {
+  width: 0.4em;
+  height: 0.4em;
+  transform-origin: center -12px;
+}

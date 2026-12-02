@@ -1,0 +1,278 @@
+/* =========================================
+   MAIN POPUP CONTAINER
+========================================= */
+
+.addPopupContainer {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  padding: 10px 50px;
+}
+
+/* =========================================
+   USER AND ROLE ROW
+========================================= */
+
+.addFieldSingleSelecteRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  position: sticky;
+  z-index: 100;
+  width: 100%;
+
+  flex-shrink: 0;
+}
+
+.addSingleSelectField {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.addSingleSelectLabel {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  color: var(--grey-800);
+  font-size: var(--font-14);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* =========================================
+   SECTION LABEL
+========================================= */
+
+.addcontainerlabel {
+  margin-top: 20px;
+  color: var(--grey-800);
+  font-weight: 500;
+  font-size: var(--font-12);
+  flex-shrink: 0;
+}
+
+/* =========================================
+   MULTI SELECT CONTAINER
+========================================= */
+
+.addFieldContainer {
+  width: 100%;
+  min-width: 0;
+  align-self: start;
+}
+
+/* Keep dropdown field height consistent */
+:global(#AddUserPopup) fieldset {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  max-height: 32px !important;
+  box-sizing: border-box;
+}
+
+/* =========================================
+   ASSIGNMENT SECTION
+========================================= */
+
+.assignmentSection {
+  flex: 1;
+  border: 1px solid var(--primary);
+  border-radius: 8px;
+  box-sizing: border-box;
+  min-height: 0;
+  margin-top: 10px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 20px;
+  scrollbar-gutter: stable;
+  width: 100%;
+}
+
+/* =========================================
+   ASSIGNMENT ROW
+========================================= */
+
+.addFieldMultiSelectRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  align-items: start;
+  gap: 24px;
+  width: 100%;
+  margin-bottom: 20px;
+  box-sizing: border-box;
+}
+
+.addFieldMultiSelectRow:last-child {
+  margin-bottom: 0;
+}
+
+/* =========================================
+   ADD / REMOVE ACTION BUTTONS
+========================================= */
+.assignmentActions {
+  display: flex;
+  grid-column: 3;
+  grid-row: 1;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-top: 3px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+/* Common button styling */
+.addIcon,
+.removeIcon {
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  min-height: 24px;
+  border: 1px solid var(--primary);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--primary);
+  font-size: 20px;
+  font-weight: 600;
+  cursor: pointer;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0;
+  flex-shrink: 0;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+/* Hover and focus */
+.addIcon:not(:disabled):hover,
+.addIcon:not(:disabled):focus-visible,
+.removeIcon:not(:disabled):hover,
+.removeIcon:not(:disabled):focus-visible {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--text-white);
+}
+/* Icon sizing */
+.addIcon :global(div),
+.removeIcon :global(div) {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 14px !important;
+}
+
+.addIcon :global(svg),
+.removeIcon :global(svg) {
+  width: 13px;
+  height: 13px;
+}
+
+/* Icon hover color */
+.addIcon:not(:disabled):hover :global(path),
+.addIcon:not(:disabled):focus-visible :global(path),
+.removeIcon:not(:disabled):hover :global(path),
+.removeIcon:not(:disabled):focus-visible :global(path) {
+  fill: var(--text-white) !important;
+}
+/* Disabled button */
+.addIcon:disabled,
+.removeIcon:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  background: transparent;
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* =========================================
+   FOOTER
+========================================= */
+
+.addFooterContainer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 20px;
+  padding-bottom: 10px;
+  border-top: 1px solid #e5e7eb;
+  box-sizing: border-box;
+  position: sticky;
+  z-index: 100;
+  flex-shrink: 0;
+}
+
+/* =========================================
+   USER DROPDOWN SECONDARY LABEL
+========================================= */
+
+:global(#AddUserOptions) [tabindex="1"] {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding-left: 0.625em !important;
+}
+
+:global(#AddUserOptions) [tabindex="1"]::before {
+  display: none;
+}
+
+:global(#AddUserOptions) [tabindex="1"] [class*="secondaryLabel"] {
+  width: 100%;
+  margin-top: 1px;
+  color: var(--grey-600);
+  font-size: 10px !important;
+  line-height: 12px;
+  opacity: 1;
+}
+
+/* =========================================
+   TABLET AND MOBILE RESPONSIVENESS
+========================================= */
+
+@media (max-width: 640px) {
+  .addPopupContainer {
+    overflow: hidden;
+    padding: 20px 16px;
+  }
+
+  .addFieldSingleSelecteRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .addFieldMultiSelectRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .assignmentSection {
+    margin-top: 20px;
+    padding: 16px;
+  }
+
+  .assignmentActions {
+    grid-column: 1;
+    grid-row: auto;
+    justify-content: flex-end;
+
+    /* Remove desktop alignment offset */
+    padding-top: 0;
+  }
+}

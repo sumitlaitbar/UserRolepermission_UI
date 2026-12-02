@@ -1,0 +1,131 @@
+:global(#app-title) {
+  font-size: 14px !important;
+}
+
+:global(.UserRolePermissionUI),
+:global(.UserRolePermissionUI *) {
+  font-family: var(--font-open-sans), sans-serif !important;
+}
+
+:global(.UserRolePermissionUI > div:first-child) {
+  gap: 8px !important;
+  padding-bottom: 4px !important;
+}
+
+.applicationMenu {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  width: 450px;
+  max-width: 100%;
+}
+
+.applicationMenu > :first-child {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.DropdownContainer {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 16px;
+
+  width: 100%;
+  padding: 10px 15px 20px;
+  box-sizing: border-box;
+}
+
+.filterField {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 278px);
+  align-items: start;
+  height: 64px;
+  gap: 8px;
+  flex: 0 1 auto;
+  width: max-content;
+  max-width: 100%;
+  min-width: 0;
+  padding-left: 8px;
+  box-sizing: border-box;
+}
+
+.filterField > :last-child {
+  width: 100%;
+  min-width: 0;
+}
+
+.filterLabel {
+  display: flex;
+  align-items: center;
+  min-height: 31.5px;
+  color: var(--grey-800);
+  font-size: var(--font-14);
+  font-weight: 500;
+}
+
+.DropdownContainer > :nth-child(1) :global(fieldset),
+.DropdownContainer > :nth-child(2) :global(fieldset),
+.DropdownContainer > :nth-child(3) :global(fieldset) {
+  box-sizing: border-box;
+  height: 31.5px !important;
+  min-height: 31.5px !important;
+  max-height: 31.5px !important;
+}
+
+/* New button */
+.NewButton {
+  box-sizing: border-box !important;
+  flex: 0 0 68px !important;
+  width: 68px !important;
+  min-width: 68px !important;
+  max-width: 68px !important;
+  height: 25px !important;
+  min-height: 28px !important;
+  max-height: 28px !important;
+  margin: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  padding: 0 6px !important;
+  font-size: 13px !important;
+  white-space: nowrap;
+}
+
+.NewButton :global(svg path) {
+  fill: currentColor !important;
+}
+
+.NewButton:disabled {
+  opacity: 1 !important;
+}
+
+.NewButton :global(.icon) {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 12px !important;
+  height: 12px !important;
+}
+@media (max-width: 640px) {
+  .applicationMenu {
+    width: 100%;
+  }
+
+  .applicationMenu > :first-child {
+    min-width: 0;
+  }
+
+  .DropdownContainer {
+    flex-direction: column;
+    gap: 12px;
+    padding: 10px 8px;
+  }
+
+  .filterField {
+    width: 100%;
+    flex-basis: auto;
+  }
+}

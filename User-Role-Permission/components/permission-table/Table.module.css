@@ -1,0 +1,249 @@
+/* =========================================
+   MAIN TABLE WRAPPER
+========================================= */
+
+.tableComponent {
+  position: relative;
+  z-index: 0;
+
+  margin-top: 0;
+  padding-top: 0;
+  margin-left: 15px;
+  margin-right: 16px;
+
+  min-width: 0;
+  object-fit: contain;
+}
+
+.tableComponent :global(.table) {
+  position: relative;
+  isolation: isolate;
+  overflow-x: auto;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scroll-behavior: smooth;
+}
+
+/* =========================================
+   STICKY TABLE HEADER
+========================================= */
+
+/* Keep the sticky header opaque above virtualized rows. */
+.tableComponent :global(.table > .thead) {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  isolation: isolate;
+  flex-shrink: 0;
+}
+
+/* Header row */
+.tableComponent :global(.table > .thead > .tr) {
+  position: relative;
+  z-index: 10;
+}
+
+/* Header cells */
+.tableComponent :global(.table > .thead .th) {
+  position: relative;
+  z-index: 11;
+}
+
+/* Keep table body below the header */
+.tableComponent :global(.table > .tbody) {
+  position: relative;
+  z-index: 0;
+  flex-shrink: 0;
+}
+
+/* =========================================
+   USER COLUMN
+========================================= */
+
+.userColumn {
+  flex: 0 0 450px;
+  width: 450px;
+  margin-left: 0;
+}
+
+.userDetailsContextMenu {
+  text-align: left;
+  white-space: normal;
+}
+
+.userDetailsCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 240px;
+  padding: 10px;
+  color: var(--bodytext);
+  white-space: normal;
+}
+
+.userDetailsName {
+  color: var(--text-primary);
+  font-size: var(--font-12);
+}
+
+.userDetailsRow {
+  display: flex;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+
+.userDetailsLabel {
+  flex: 0 0 auto;
+  color: var(--grey-500);
+  font-size: var(--font-12);
+}
+
+/* =========================================
+   ORGANIZATION UNIT COLUMN
+========================================= */
+
+.organizationUnitColumn {
+  flex: 1 1 400px;
+  width: 400px;
+  min-width: 400px;
+  white-space: nowrap !important;
+}
+
+.organizationUnitSummary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  overflow: visible;
+  white-space: nowrap;
+}
+
+.organizationUnitChip {
+  display: inline-block;
+  flex: 0 0 auto;
+  max-width: 180px;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--black);
+  font-size: var(--font-12);
+}
+
+/* =========================================
+   MORE ORGANIZATION UNITS
+========================================= */
+
+.moreUnitsWrapper {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+
+.moreUnitsButton {
+  flex: 0 0 auto;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 25px;
+  margin: 2px 0;
+  background: transparent;
+  color: var(--primary);
+  font-size: var(--font-12);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.moreUnitsButton:hover,
+.moreUnitsButton:focus {
+  background: var(--text-primary-hover);
+}
+
+.moreUnitsList {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 8px;
+  background: transparent;
+  text-align: left;
+  white-space: normal;
+}
+
+.moreUnitsItem {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 4px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--bodytext);
+  font-size: var(--font-12);
+  font-weight: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+  white-space: normal;
+}
+
+/* =========================================
+   ACTION COLUMN
+========================================= */
+
+.ActionColumn {
+  width: 160px;
+  min-width: 160px;
+  max-width: 160px;
+  margin-left: auto;
+  margin-right: 10px;
+  justify-content: center;
+}
+
+.editIcon {
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.editIcon:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+/* =========================================
+   PAGINATION FOOTER
+========================================= */
+
+.paginationFooter {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 3em;
+  z-index: 3;
+  padding: 5px 10px;
+  background: var(--snd-background);
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.paginationFooter > div {
+  margin-top: 0;
+}
+
+/* =========================================
+   CONTEXT MENU
+========================================= */
+
+.remainingContextMenu {
+  z-index: 10000 !important;
+}

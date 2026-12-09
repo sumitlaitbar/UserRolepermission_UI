@@ -33,7 +33,7 @@ interface AddUserRolePopupProps {
   isOpen: boolean;
   onClose: () => void;
   onRefresh: () => void;
-  loctaion: DsSelectOption[];
+  // loctaion: DsSelectOption[];
 }
 
 interface UserCache {
@@ -454,8 +454,6 @@ const AddUserRolePopup = ({ isOpen, onClose, onRefresh }: AddUserRolePopupProps)
         position: "top",
       });
 
-      await onRefresh();
-
       // Cancel any pending user search.
       if (searchTimer.current) {
         clearTimeout(searchTimer.current);
@@ -463,6 +461,8 @@ const AddUserRolePopup = ({ isOpen, onClose, onRefresh }: AddUserRolePopupProps)
       }
 
       searchRequestId.current += 1;
+
+      await onRefresh();
 
       handlePopupClose();
     } catch (error) {

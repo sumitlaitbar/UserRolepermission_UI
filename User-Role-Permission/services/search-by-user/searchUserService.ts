@@ -12,8 +12,6 @@ export const getUsers = async (filters:SearchParamsProps) => {
    
   const url = `${BASE_URL}/api/users?${params.toString()}`;
 
-  console.log("Calling User Search API:", url);
-
   const response = await fetch(url, {
     method: "GET",
     headers: {
@@ -26,8 +24,6 @@ export const getUsers = async (filters:SearchParamsProps) => {
   }
 
   const result = await response.json();
-
-  console.log("User Search API Result:", result);
 
   return result;
 };

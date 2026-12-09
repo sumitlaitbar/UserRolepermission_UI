@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import React from "react";
 
 import styles from "./AddUserRolePopup.module.css";
 
@@ -10,32 +11,29 @@ import DsSingleSelect, {
 
 import DsPopup, { ClosePopup, OpenPopup } from "@/lib/Elements/DsComponents/DsPopup/DsPopup";
 
-import DsMultiSelect from "@/lib/Elements/DsComponents/DsSelect/DsMultiSelect";
 import DsButton from "@/lib/Elements/DsComponents/DsButtons/DsButton";
-import IconFactory from "@/lib/Elements/IconComponent";
 
 import { getAllusers } from "@/User-Role-Permission/services/permission-table/UserDataService";
 import useOrganizationId from "@/User-Role-Permission/hooks/useOrganizationId";
 import { getRoles } from "@/User-Role-Permission/services/role/roleService";
 import { AddUserRoleRequest, RoleAppResponse } from "@/User-Role-Permission/types/type";
 
-import {
-  addUserRoles,
-  getAppsByRoleIds,
-} from "@/User-Role-Permission/services/user-role-permission-popup/add-user/addUserService";
+import { addUserRoles } from "@/User-Role-Permission/services/user-role-permission-popup/add-user/addUserService";
 
 import { getOrganizationUnit } from "@/User-Role-Permission/services/permission-table/OrganizationUnitService";
+import { getAppsByRoleIds } from "@/User-Role-Permission/services/app/appService";
+
+import { showToaster } from "@/lib/Elements/DsComponents/DsToaster/NewToaster";
+import { USER_ROLE_PERMISSION_TOASTER_ID } from "@/User-Role-Permission/constants/toaster";
+
+import AddUserRoleTable, { AssignmentRow, LocationFlags } from "./AddUserRoleTable";
+import AddCheckBox, { getLocationId } from "./AddCheckBox";
 
 interface AddUserRolePopupProps {
   isOpen: boolean;
   onClose: () => void;
   onRefresh: () => void;
-}
-
-interface AssignmentRow {
-  id: number;
-  selectedApps: DsSelectOption[];
-  selectedUnits: DsSelectOption[];
+  loctaion: DsSelectOption[];
 }
 
 interface UserCache {
@@ -48,7 +46,6 @@ const SEARCH_MIN_LENGTH = 2;
 const SEARCH_DEBOUNCE = 400;
 
 // Convert API users into dropdown options.
-
 const mapUsersToOptions = (users: any[]): DsSelectOption[] => {
   return users.map((user) => {
     const employeeId = user.pLegacyInfo?.employeeId ?? "";
@@ -58,6 +55,7 @@ const mapUsersToOptions = (users: any[]): DsSelectOption[] => {
     const fullName = [user.firstName, user.middleName, user.lastName]
       .filter((name) => name?.trim())
       .join(" ");
+
     const userLabel = `${fullName}${employeeId ? ` (${employeeId})` : ""}`;
 
     return {
@@ -70,49 +68,68 @@ const mapUsersToOptions = (users: any[]): DsSelectOption[] => {
 
 const AddUserRolePopup = ({ isOpen, onClose, onRefresh }: AddUserRolePopupProps) => {
   const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
   const searchRequestId = useRef(0);
-
   const nextAssignmentId = useRef(1);
 
-  // Cache the first 300 users globally.
+  // Cache the first 300 users.
   const usersCache = useRef<UserCache | null>(null);
 
   const [addUserOptions, setAddUserOptions] = useState<DsSelectOption[]>([]);
-
   const [addSelectedUser, setAddSelectedUser] = useState<DsSelectOption | undefined>();
 
   const [addRoleOptions, setAddRoleOptions] = useState<DsSelectOption[]>([]);
-
   const [addSelectedRole, setAddSelectedRole] = useState<DsSelectOption | undefined>();
 
+  // App options must be an array because they are dropdown options.
   const [addAppOptions, setAddAppOptions] = useState<DsSelectOption[]>([]);
-
   const [assignmentRows, setAssignmentRows] = useState<AssignmentRow[]>([
     {
       id: 0,
-      selectedApps: [],
+      selectedApp: null,
       selectedUnits: [],
+      locationFlags: {},
     },
   ]);
 
   const [roleApps, setRoleApps] = useState<RoleAppResponse[]>([]);
-
   const [addUnitOptions, setAddUnitOptions] = useState<DsSelectOption[]>([]);
-
   const [isSaving, setIsSaving] = useState(false);
 
   // Used only to reset the User dropdown after successful submission.
   const [userSelectKey, setUserSelectKey] = useState(0);
-
+  const [editingRowId, setEditingRowId] = useState<number | null>(null);
   const organizationId = useOrganizationId();
+  // OPEN CHECKBOX POPUP FOR THE CLICKED ROW
+  const handleEditRow = useCallback((rowId: number) => {
+    setEditingRowId(rowId);
+    OpenPopup("AddCheckboxPopup");
+  }, []);
 
-  console.log("OrganizationId:", organizationId);
+  // SAVE CHECKBOX VALUES TO THE SAME ASSIGNMENT ROW
+  const handleCheckboxSave = useCallback(
+    (flags: Record<string, LocationFlags>) => {
+      if (editingRowId === null) return;
 
-  // --------------------------------------------------
+      setAssignmentRows((rows) =>
+        rows.map((row) =>
+          row.id === editingRowId
+            ? {
+                ...row,
+                locationFlags: flags,
+              }
+            : row
+        )
+      );
+    },
+    [editingRowId]
+  );
+
+  // CLOSE CHECKBOX POPUP
+  const handleCheckboxClose = useCallback(() => {
+    setEditingRowId(null);
+  }, []);
+
   // FETCH ORGANIZATION UNITS
-  // --------------------------------------------------
-
   const fetchOrganizationUnits = useCallback(async () => {
     if (organizationId === undefined) {
       setAddUnitOptions([]);
@@ -139,35 +156,29 @@ const AddUserRolePopup = ({ isOpen, onClose, onRefresh }: AddUserRolePopupProps)
 
       const response = await getOrganizationUnit(organizationId);
 
-      console.log("Organization Units:", response);
-
       const options: DsSelectOption[] = response.map((unit) => ({
-        label: `${unit.organizationUnitName}-${unit.organizationUnitType}(${unit.organizationUnitSubType})`,
+        label: `${unit.organizationUnitName}-${unit.organizationUnitType}(${
+          unit.organizationUnitSubType ? ` ${unit.organizationUnitSubType}` : ""
+        })`,
         value: String(unit.organizationUnitId),
       }));
 
       setAddUnitOptions(options);
     } catch (error) {
-      console.error("Error fetching Organization Units:", error);
       setAddUnitOptions([]);
+      throw new Error(`Failed to fetch organization units: ${error}`);
     }
   }, [organizationId]);
 
-  // --------------------------------------------------
   // FETCH FIRST 300 USERS
-  // --------------------------------------------------
-
   const fetchAllUsers = useCallback(async () => {
-    // Reuse the cached users if already fetched.
+    // Reuse cached users if already fetched.
     if (usersCache.current !== null) {
-      console.log("Using cached users:", usersCache.current.options.length);
       setAddUserOptions(usersCache.current.options);
       return;
     }
 
     try {
-      console.log("Fetching first 300 users...");
-
       // No organizationId is sent.
       const response = await getAllusers({
         pageNumber: 1,
@@ -175,33 +186,22 @@ const AddUserRolePopup = ({ isOpen, onClose, onRefresh }: AddUserRolePopupProps)
         status: "ACTV",
       });
 
-      console.log("Users API response:", response);
-
       const options = mapUsersToOptions(response.items ?? []);
 
-      console.log("users", options);
-      // Save the complete result in cache.
       usersCache.current = {
         options,
       };
 
       setAddUserOptions(options);
-
-      console.log("Users cached:", options.length);
     } catch (error) {
-      console.error("Error fetching users:", error);
       setAddUserOptions([]);
+      throw new Error(`Failed to fetch users: ${error}`);
     }
   }, []);
 
-  // --------------------------------------------------
   // USER SEARCH
-  // --------------------------------------------------
-
   const handleUserSearch = useCallback((e: React.FormEvent<HTMLElement>) => {
     const searchTerm = (e.target as HTMLInputElement).value.trim();
-
-    console.log("Typed Search Term:", searchTerm);
 
     // Cancel the previous pending search.
     if (searchTimer.current) {
@@ -215,15 +215,12 @@ const AddUserRolePopup = ({ isOpen, onClose, onRefresh }: AddUserRolePopupProps)
     // Restore cached users for empty or one-character searches.
     if (searchTerm.length < SEARCH_MIN_LENGTH) {
       setAddUserOptions(usersCache.current?.options ?? []);
-
       return;
     }
 
     // Search the API after the debounce delay.
     searchTimer.current = setTimeout(async () => {
       try {
-        console.log("Sending Search Term:", searchTerm);
-
         // No organizationId is sent.
         const response = await getAllusers({
           searchTerm,
@@ -235,34 +232,27 @@ const AddUserRolePopup = ({ isOpen, onClose, onRefresh }: AddUserRolePopupProps)
         }
 
         const userOptions = mapUsersToOptions(response.items ?? []);
-
-        console.log("Search Results:", userOptions.length, userOptions);
         setAddUserOptions(userOptions);
-
-        console.log("Search Results:", userOptions.length, userOptions);
       } catch (error) {
         if (currentRequestId === searchRequestId.current) {
-          console.error("Error searching users:", error);
           setAddUserOptions([]);
+          console.error(`Failed to search users: ${error}`);
         }
       }
     }, SEARCH_DEBOUNCE);
   }, []);
 
-  // --------------------------------------------------
   // ROLE CHANGE - FETCH APPS
-  // --------------------------------------------------
-
   const handleRoleChange = async (selectedRole: DsSelectOption | undefined) => {
     setAddSelectedRole(selectedRole);
 
-    // Clear previous Role's Apps and selections.
+    // Clear previous role's apps and app selections.
     setAddAppOptions([]);
 
     setAssignmentRows((rows) =>
       rows.map((row) => ({
         ...row,
-        selectedApps: [],
+        selectedApp: null,
       }))
     );
 
@@ -282,12 +272,9 @@ const AddUserRolePopup = ({ isOpen, onClose, onRefresh }: AddUserRolePopupProps)
         return;
       }
 
-      console.log("Selected Role:", selectedRole.label);
-      console.log("Selected Role IDs:", roleIds);
-
       const response = await getAppsByRoleIds(organizationId, roleIds);
 
-      console.log("Apps related to selected Role:", response);
+      console.log("apps by roleIds", response);
 
       setRoleApps(response);
 
@@ -298,17 +285,13 @@ const AddUserRolePopup = ({ isOpen, onClose, onRefresh }: AddUserRolePopupProps)
 
       setAddAppOptions(appOptions);
     } catch (error) {
-      console.error("Error fetching Apps:", error);
-
       setRoleApps([]);
       setAddAppOptions([]);
+      throw new Error(`Failed to fetch apps for selected role: ${error}`);
     }
   };
 
-  // --------------------------------------------------
   // FETCH ROLES
-  // --------------------------------------------------
-
   const fetchRoles = useCallback(async () => {
     if (!organizationId) {
       setAddRoleOptions([]);
@@ -324,22 +307,19 @@ const AddUserRolePopup = ({ isOpen, onClose, onRefresh }: AddUserRolePopupProps)
       }));
 
       setAddRoleOptions(options);
-
-      console.log("Add Role Options:", options);
     } catch (error) {
-      console.error("Error fetching roles:", error);
       setAddRoleOptions([]);
+      throw new Error(`Failed to fetch roles: ${error}`);
     }
   }, [organizationId]);
 
-  // --------------------------------------------------
   // OPEN / CLOSE POPUP
-  // --------------------------------------------------
-
   useEffect(() => {
     if (isOpen) {
       OpenPopup(POPUP_ID);
+
       void fetchAllUsers();
+
       if (organizationId !== undefined) {
         void fetchRoles();
         void fetchOrganizationUnits();
@@ -352,10 +332,7 @@ const AddUserRolePopup = ({ isOpen, onClose, onRefresh }: AddUserRolePopupProps)
     }
   }, [isOpen, organizationId, fetchAllUsers, fetchRoles, fetchOrganizationUnits]);
 
-  // --------------------------------------------------
   // CLEANUP PENDING SEARCH
-  // --------------------------------------------------
-
   useEffect(() => {
     return () => {
       if (searchTimer.current) {
@@ -367,42 +344,38 @@ const AddUserRolePopup = ({ isOpen, onClose, onRefresh }: AddUserRolePopupProps)
     };
   }, []);
 
-  // --------------------------------------------------
   // CLOSE POPUP
-  // --------------------------------------------------
-
   const handlePopupClose = useCallback(() => {
-    // Close popup
     ClosePopup(POPUP_ID);
 
-    // Clear selected User and Role
+    // Clear selected User and Role.
     setAddSelectedUser(undefined);
     setAddSelectedRole(undefined);
 
-    // Clear Apps
+    // Clear Apps.
     setAddAppOptions([]);
     setRoleApps([]);
 
-    // Clear Organization Units
+    // Clear Organization Units.
     setAddUnitOptions([]);
 
-    // Reset assignment rows to one empty row
+    // Reset assignment rows to one empty row.
     setAssignmentRows([
       {
         id: 0,
-        selectedApps: [],
+        selectedApp: null,
         selectedUnits: [],
       },
     ]);
 
-    // Reset next row ID
+    // Reset next row ID.
     nextAssignmentId.current = 1;
 
-    // Clear dropdown options
+    // Clear dropdown options.
     setAddUserOptions([]);
     setAddRoleOptions([]);
 
-    // Reset pending search
+    // Reset pending search.
     if (searchTimer.current) {
       clearTimeout(searchTimer.current);
       searchTimer.current = null;
@@ -410,46 +383,52 @@ const AddUserRolePopup = ({ isOpen, onClose, onRefresh }: AddUserRolePopupProps)
 
     searchRequestId.current += 1;
 
-    // Reset User dropdown component
+    // Reset User dropdown component.
     setUserSelectKey((previous) => previous + 1);
 
     onClose();
   }, [onClose]);
 
-  // --------------------------------------------------
   // SUBMIT USER ROLE ASSIGNMENTS
-  // --------------------------------------------------
-
   const handleSubmit = useCallback(async () => {
     if (!addSelectedUser || !addSelectedRole) {
       return;
     }
 
+    // Every row must have one App and at least one Organization Unit.
     const hasInvalidRow = assignmentRows.some(
-      (row) => row.selectedApps.length === 0 || row.selectedUnits.length === 0
+      (row) => !row.selectedApp || row.selectedUnits.length === 0
     );
 
     if (hasInvalidRow) {
       return;
     }
 
-    const assignments = assignmentRows.flatMap((row) =>
-      row.selectedApps.flatMap((app) => {
-        const roleApp = roleApps.find((item) => item.appId === Number(app.value));
+    const assignments = assignmentRows.flatMap((row) => {
+      if (!row.selectedApp) {
+        return [];
+      }
 
-        if (!roleApp) {
-          return [];
-        }
+      // Find the existing RoleId using the selected AppId.
+      const roleApp = roleApps.find((item) => item.appId === Number(row.selectedApp?.value));
 
-        // Every selected App is assigned to every selected Unit.
-        return row.selectedUnits.map((unit) => ({
+      if (!roleApp) {
+        return [];
+      }
+
+      // Assign the selected App's RoleId to every selected Unit.
+      return row.selectedUnits.map((unit) => {
+        const locationId = getLocationId(unit.value);
+        const flags = row.locationFlags?.[locationId];
+
+        return {
           roleId: roleApp.roleId,
-          organizationUnitId: Number(unit.value),
-          isDefault: false,
-          isProfileVisible: false,
-        }));
-      })
-    );
+          organizationUnitId: Number(locationId),
+          isDefault: flags?.isDefault ?? false,
+          isProfileVisible: flags?.isProfileVisible ?? false,
+        };
+      });
+    });
 
     if (assignments.length === 0) {
       return;
@@ -460,20 +439,22 @@ const AddUserRolePopup = ({ isOpen, onClose, onRefresh }: AddUserRolePopupProps)
       assignments,
     };
 
-    console.log("Final Add User Role Permission Payload:", payload);
-
     try {
       setIsSaving(true);
 
       const response = await addUserRoles(payload);
 
       if (!response || !response.success) {
-        throw new Error("Failed to insert record. Response was unsuccessful.");
-        return;
+        throw new Error(response?.message || "Failed to create user assignments.");
       }
-      console.log("Inserted data response:", response);
 
-      await onRefresh(); // Call the onRefresh callback to refresh the parent component
+      showToaster(USER_ROLE_PERMISSION_TOASTER_ID, {
+        message: "User assignments created successfully.",
+        type: "success",
+        position: "top",
+      });
+
+      await onRefresh();
 
       // Cancel any pending user search.
       if (searchTimer.current) {
@@ -486,15 +467,19 @@ const AddUserRolePopup = ({ isOpen, onClose, onRefresh }: AddUserRolePopupProps)
       handlePopupClose();
     } catch (error) {
       console.error("Failed to insert record:", error);
+
+      showToaster(USER_ROLE_PERMISSION_TOASTER_ID, {
+        message: error instanceof Error ? error.message : "Failed to create user assignment",
+        type: "error",
+        position: "top",
+        duration: 3000,
+      });
     } finally {
       setIsSaving(false);
     }
-  }, [addSelectedUser, addSelectedRole, assignmentRows, roleApps, handlePopupClose]);
+  }, [addSelectedUser, addSelectedRole, assignmentRows, roleApps, onRefresh, handlePopupClose]);
 
-  // --------------------------------------------------
   // ADD ASSIGNMENT ROW
-  // --------------------------------------------------
-
   const addAssignmentRow = useCallback((currentRowId: number) => {
     setAssignmentRows((rows) => {
       const currentIndex = rows.findIndex((row) => row.id === currentRowId);
@@ -505,18 +490,16 @@ const AddUserRolePopup = ({ isOpen, onClose, onRefresh }: AddUserRolePopupProps)
 
       const newRow: AssignmentRow = {
         id: nextAssignmentId.current++,
-        selectedApps: [],
+        selectedApp: null,
         selectedUnits: [],
       };
 
+      // Insert the new row immediately after the clicked row.
       return [...rows.slice(0, currentIndex + 1), newRow, ...rows.slice(currentIndex + 1)];
     });
   }, []);
 
-  // --------------------------------------------------
   // REMOVE ASSIGNMENT ROW
-  // --------------------------------------------------
-
   const removeAssignmentRow = useCallback((rowId: number) => {
     setAssignmentRows((rows) => {
       if (rows.length <= 1) {
@@ -527,26 +510,47 @@ const AddUserRolePopup = ({ isOpen, onClose, onRefresh }: AddUserRolePopupProps)
     });
   }, []);
 
-  // --------------------------------------------------
-  // SUBMIT BUTTON VALIDATION
-  // --------------------------------------------------
+  // UPDATE SELECTED APP FOR A ROW
+  const handleAppChange = useCallback((rowId: number, selectedApp: DsSelectOption | undefined) => {
+    setAssignmentRows((rows) =>
+      rows.map((row) =>
+        row.id === rowId
+          ? {
+              ...row,
+              selectedApp: selectedApp ?? null,
+            }
+          : row
+      )
+    );
+  }, []);
 
+  // UPDATE SELECTED ORGANIZATION UNITS FOR A ROW
+  const handleUnitsChange = useCallback((rowId: number, selectedUnits: DsSelectOption[]) => {
+    setAssignmentRows((rows) =>
+      rows.map((row) =>
+        row.id === rowId
+          ? {
+              ...row,
+              selectedUnits,
+            }
+          : row
+      )
+    );
+  }, []);
+
+  // SUBMIT BUTTON VALIDATION
   const isSubmitDisabled =
     isSaving ||
     !addSelectedUser ||
     !addSelectedRole ||
-    assignmentRows.some((row) => row.selectedApps.length === 0 || row.selectedUnits.length === 0);
+    assignmentRows.some((row) => !row.selectedApp || row.selectedUnits.length === 0);
 
-  // --------------------------------------------------
   // JSX
-  // --------------------------------------------------
-
   return (
-    <DsPopup id={POPUP_ID} title="Add" size="large" position="center" onClose={handlePopupClose}>
+    <DsPopup id={POPUP_ID} title="" size="large" position="center" onClose={handlePopupClose}>
       <div className={styles.addPopupContainer}>
         <div className={styles.addFieldSingleSelecteRow}>
           {/* USER DROPDOWN */}
-
           <div className={styles.addSingleSelectField}>
             <label className={styles.addSingleSelectLabel} htmlFor="AddUser">
               User
@@ -567,7 +571,6 @@ const AddUserRolePopup = ({ isOpen, onClose, onRefresh }: AddUserRolePopupProps)
           </div>
 
           {/* ROLE DROPDOWN */}
-
           <div className={styles.addSingleSelectField}>
             <label className={styles.addSingleSelectLabel} htmlFor="AddRole">
               Role
@@ -587,100 +590,44 @@ const AddUserRolePopup = ({ isOpen, onClose, onRefresh }: AddUserRolePopupProps)
           </div>
         </div>
 
-        <p className={styles.addcontainerlabel}>Select Apps &amp; Loactions</p>
+        <p className={styles.addcontainerlabel}>Select Apps &amp; Locations</p>
 
-        {/* ASSIGNMENT ROWS */}
-
+        {/* ASSIGNMENT ROWS - BASELINE TABLE */}
         <div className={styles.assignmentSection}>
-          {assignmentRows.map((row) => (
-            <div className={styles.addFieldMultiSelectRow} key={row.id}>
-              {/* APPS */}
+          {isOpen && (
+            <AddUserRoleTable
+              rows={assignmentRows}
+              appOptions={addAppOptions}
+              unitOptions={addUnitOptions}
+              isAppDisabled={!addSelectedRole}
+              isUnitDisabled={!addSelectedRole}
+              onAppChange={handleAppChange}
+              onUnitsChange={handleUnitsChange}
+              onAddRow={addAssignmentRow}
+              onRemoveRow={removeAssignmentRow}
+              onEditRow={handleEditRow}
+            />
+          )}
+        </div>
+        <div>
+          {(() => {
+            const editingRow = assignmentRows.find((row) => row.id === editingRowId);
 
-              <div className={styles.addFieldContainer}>
-                <DsMultiSelect
-                  id={`AddApps-${row.id}`}
-                  label="App"
-                  placeholder="Select Apps"
-                  isRequired={true}
-                  isTypeSearchable={true}
-                  options={addAppOptions}
-                  selectedOptions={row.selectedApps}
-                  setSelectOptions={(selectedApps) =>
-                    setAssignmentRows((rows) =>
-                      rows.map((currentRow) =>
-                        currentRow.id === row.id
-                          ? {
-                              ...currentRow,
-                              selectedApps,
-                            }
-                          : currentRow
-                      )
-                    )
-                  }
-                  isOptionMultiLine={true}
-                  disable={!addSelectedRole}
-                />
-              </div>
-
-              {/* ORGANIZATION UNITS */}
-
-              <div className={styles.addFieldContainer}>
-                <DsMultiSelect
-                  id={`AddOrganizationUnit-${row.id}`}
-                  label="Organization Unit"
-                  placeholder="Select Organization Units"
-                  isRequired={true}
-                  isTypeSearchable={true}
-                  isOptionMultiLine={true}
-                  options={addUnitOptions}
-                  selectedOptions={row.selectedUnits}
-                  setSelectOptions={(selectedUnits) =>
-                    setAssignmentRows((rows) =>
-                      rows.map((currentRow) =>
-                        currentRow.id === row.id
-                          ? {
-                              ...currentRow,
-                              selectedUnits,
-                            }
-                          : currentRow
-                      )
-                    )
-                  }
-                  disable={!addSelectedRole}
-                />
-              </div>
-
-              {/* ADD / REMOVE ROW */}
-
-              <div className={styles.assignmentActions}>
-                <button
-                  type="button"
-                  className={styles.addIcon}
-                  aria-label={`Add row after row ${row.id}`}
-                  onClick={() => addAssignmentRow(row.id)}
-                  title="Add row"
-                  disabled={row.selectedApps.length === 0 || row.selectedUnits.length === 0}
-                >
-                  <IconFactory name="add" />
-                </button>
-
-                <button
-                  type="button"
-                  className={styles.removeIcon}
-                  aria-label={`Remove row ${row.id}`}
-                  onClick={() => removeAssignmentRow(row.id)}
-                  disabled={assignmentRows.length === 1}
-                  title="Remove row"
-                >
-                  <IconFactory name="trash" />
-                </button>
-              </div>
-            </div>
-          ))}
+            return (
+              <AddCheckBox
+                isOpen={editingRow !== undefined}
+                roleName={addSelectedRole?.label ?? ""}
+                appName={editingRow?.selectedApp?.label ?? ""}
+                locations={editingRow?.selectedUnits ?? []}
+                locationFlags={editingRow?.locationFlags}
+                onSave={handleCheckboxSave}
+                onClose={handleCheckboxClose}
+              />
+            );
+          })()}
         </div>
 
         {/* FOOTER */}
-
         <div className={styles.addFooterContainer}>
           <DsButton
             label={isSaving ? "Saving..." : "Submit"}
@@ -695,4 +642,4 @@ const AddUserRolePopup = ({ isOpen, onClose, onRefresh }: AddUserRolePopupProps)
   );
 };
 
-export default AddUserRolePopup;
+export default React.memo(AddUserRolePopup);

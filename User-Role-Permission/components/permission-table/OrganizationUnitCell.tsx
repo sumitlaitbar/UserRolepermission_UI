@@ -119,4 +119,4 @@ const OrganizationUnitCell: React.FC<OrganizationUnitCellProps> = ({ rowId, unit
   );
 };
 
-export default OrganizationUnitCell;
+export default React.memo(OrganizationUnitCell);

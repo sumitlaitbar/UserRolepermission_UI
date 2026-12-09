@@ -1,10 +1,11 @@
-import { useCallback, useMemo } from "react";
+import { useMemo } from "react";
 import { useUserRolePermissionContext } from "../context/UserRolePermissionContext";
 
 const useOrganizationId = () => {
       const { context } = useUserRolePermissionContext();
       const { selectedOrganization} = context;
- const organizationId = useMemo(() => {
+      
+   const organizationId = useMemo(() => {
     const value = selectedOrganization?.value;
 
     if (value === undefined || value === null || value === "") {

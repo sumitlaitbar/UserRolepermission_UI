@@ -1,0 +1,128 @@
+:global(#EditUserRoleDetailsPopup) {
+  z-index: 20;
+}
+
+.detailPopup {
+  width: min(500px, 50vw);
+  min-width: min(500px, 50vw);
+  max-width: min(500px, 50vw);
+  height: 60vh;
+  min-height: 0;
+  max-height: 60vh !important;
+}
+.detailTableWrapper :global(.table > .thead) {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  isolation: isolate;
+  flex-shrink: 0;
+}
+
+.detailPopupContent :global(.table > .thead > .tr) {
+  position: relative;
+  z-index: 10;
+}
+
+.detailPopupContent :global(.table > .thead .th) {
+  position: relative;
+  z-index: 11;
+}
+
+.detailPopupContent :global(.table > .tbody) {
+  position: relative;
+  z-index: 0;
+  flex-shrink: 0;
+}
+
+.detailPopup > :global(div:last-child) {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  height: auto;
+  overflow: hidden;
+}
+
+.detailPopupContent {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+  padding-top: 5px;
+  padding-left: 20px;
+  padding-right: 20px;
+  flex-shrink: 0;
+  scroll-behavior: smooth;
+  overflow: hidden;
+}
+
+.detailTableWrapper {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.detailSaveWrapper {
+  display: flex;
+  flex: 0 0 auto;
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  justify-content: flex-end;
+  padding-top: 8px;
+  background: var(--background);
+  margin-bottom: 12px;
+}
+
+.detailPopupContent :global(.table) {
+  height: 100%;
+  position: relative;
+  isolation: isolate;
+  overflow-x: auto;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scroll-behavior: smooth;
+}
+
+.detailPopupContent :global(.tr) {
+  width: 100%;
+  min-width: 0;
+  column-gap: 15px;
+}
+
+.detailPopupContent :global(.thead),
+.detailPopupContent :global(.tbody),
+.detailPopupContent :global(.headerRow),
+.detailPopupContent :global(.tbody > div) {
+  width: 100%;
+  min-width: 0 !important;
+}
+
+.detailPopupContent :global(.tbody > div) {
+  flex: 0 0 auto;
+}
+
+.detailPopupContent :global(.th),
+.detailPopupContent :global(.td) {
+  min-width: 0;
+}
+
+.detailLocationColumn {
+  flex: 1 1 auto;
+}
+
+.detailCheckboxColumn {
+  flex: 0 0 120px;
+  justify-content: flex-start !important;
+}
+
+.detailCheckboxColumn :global(.checkBoxContainer) {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  width: 100%;
+}
+
+.detailCheckboxColumn :global(input[type="checkbox"]) {
+  margin-left: 0;
+}

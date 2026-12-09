@@ -14,12 +14,10 @@ interface RoleProps {
 
 const Role: React.FC<RoleProps> = ({ organizationId }) => {
   const { context, ActionContext } = useUserRolePermissionContext();
-
   const { roleOptions, selectedRoles } = context;
   const { setRoleOptions, setSelectedRoles } = ActionContext;
 
   useEffect(() => {
-    console.log("OrgId", organizationId);
     let isActive = true;
 
     const fetchRoles = async () => {
@@ -32,19 +30,18 @@ const Role: React.FC<RoleProps> = ({ organizationId }) => {
 
       try {
         const data = await getRoles(organizationId);
-
         if (!isActive) return;
+
+        console.log("roles", data);
 
         const options: DsSelectOption[] = data.map((role) => ({
           label: role.roleName,
           value: role.roleIds.map(String).join(","),
         }));
-
+        console.log("roleOptions", options);
         setRoleOptions(options);
-      } catch (error) {
+      } catch {
         if (!isActive) return;
-
-        console.error("Error fetching role options:", error);
         setRoleOptions([]);
         setSelectedRoles([]);
       }
@@ -73,4 +70,4 @@ const Role: React.FC<RoleProps> = ({ organizationId }) => {
   );
 };
 
-export default Role;
+export default React.memo(Role);

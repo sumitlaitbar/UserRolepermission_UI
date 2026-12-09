@@ -17,6 +17,7 @@ const Organization = () => {
   const { setOrganizationOptions, setSelectedOrganization } = ActionContext;
 
   useEffect(() => {
+    let isActive = true;
     const fetchOrganizationOptions = async () => {
       try {
         const data = await getOrganizations();
@@ -27,12 +28,17 @@ const Organization = () => {
         }));
 
         setOrganizationOptions(options);
-      } catch (error) {
-        console.error("Error fetching organization options:", error);
+      } catch {
+        if (!isActive) return;
+        setOrganizationOptions([]);
       }
     };
 
     fetchOrganizationOptions();
+
+    return () => {
+      isActive = false;
+    };
   }, [setOrganizationOptions]);
 
   return (
@@ -51,4 +57,4 @@ const Organization = () => {
   );
 };
 
-export default Organization;
+export default React.memo(Organization);

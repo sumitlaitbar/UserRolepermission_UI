@@ -18,6 +18,8 @@
 .tableComponent :global(.table) {
   position: relative;
   isolation: isolate;
+  max-height: calc(200vh - 290px);
+  max-height: max(200px, calc(100dvh - 230px));
   overflow-x: auto;
   overflow-y: auto;
   overscroll-behavior-y: contain;
@@ -208,12 +210,18 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  width: 20px;
-  height: 20px;
+  width: 16px;
+  height: 16px;
   padding: 0;
   border: 0;
   background: transparent;
   color: inherit;
+}
+
+.editIcon svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
 }
 
 .editIcon:disabled {

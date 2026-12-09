@@ -18,6 +18,7 @@ import TableData from "./Table";
 import { UserTableRow } from "@/User-Role-Permission/types/type";
 import useOrganizationId from "@/User-Role-Permission/hooks/useOrganizationId";
 import { getUsers } from "@/User-Role-Permission/services/search-by-user/searchUserService";
+import React from "react";
 
 // eslint-disable-next-line max-lines-per-function
 const UserData = ({}) => {
@@ -46,6 +47,7 @@ const UserData = ({}) => {
     setIsLoading,
     setSelectedEditUserId,
     setOrganizationUnits,
+    setRefreshKey,
   } = ActionContext;
 
   // Store user-to-organization-unit assignments.
@@ -103,17 +105,13 @@ const UserData = ({}) => {
       }
 
       try {
-        console.log("Selected Organization ID:", organizationId);
-
         const units = await getOrganizationUnit(organizationId);
 
         if (!isMounted) return;
 
         setOrganizationUnits(units);
         setUnitsOrganizationId(organizationId);
-      } catch (error) {
-        console.error("Error fetching Organization Units:", error);
-
+      } catch {
         if (isMounted) {
           setOrganizationUnits([]);
           setUnitsOrganizationId(null);
@@ -138,6 +136,11 @@ const UserData = ({}) => {
 
     const fetchUsers = async () => {
       try {
+        if (organizationId === undefined) {
+          setUsers([]);
+          setTotalCount(0);
+          return;
+        }
         setIsLoading(true);
 
         if (searchedUsers && searchedUsers.trim() !== "") {
@@ -153,11 +156,9 @@ const UserData = ({}) => {
           String(role.value).split(",").filter(Boolean)
         );
 
-        const appIds = selectedApps.flatMap((app) =>
-          String(app.value)
-            .split(",")
-            .filter(Boolean)
-            .map((value) => value.split("-")[0])
+        const appIds = selectedApps.flatMap(
+          (app) => String(app.value).split(",").filter(Boolean)
+          // .map((value) => value.split("-")[0])
         );
 
         const response = await getAllusers({
@@ -174,9 +175,7 @@ const UserData = ({}) => {
           setUsers(fetchedUsers);
           setTotalCount(response.totalCount ?? 0);
         }
-      } catch (error) {
-        console.error("Error fetching users:", error);
-
+      } catch {
         if (isMounted) {
           setUsers([]);
           setTotalCount(0);
@@ -240,17 +239,23 @@ const UserData = ({}) => {
         }
 
         const response = await getUserRolesByUsers(userIds, organizationUnitIds);
+        console.log("External API organization unit IDs:", organizationUnitIds);
 
+        console.log(
+          "Missing IDs:",
+          [10110001, 32, 2].filter((id) => !organizationUnitIds.includes(id))
+        );
+        console.log("user asssigned units ", response);
         const assignments = Array.isArray(response)
           ? response
           : (response?.data ?? response?.items ?? []);
 
+        const data = assignments.filter((assignment) => assignment.userId === 4681);
+        console.log("data for 4681", data);
         if (isMounted) {
           setUserAssignments(assignments);
         }
-      } catch (error) {
-        console.error("Error fetching user assignments:", error);
-
+      } catch {
         if (isMounted) {
           setUserAssignments([]);
         }
@@ -262,7 +267,7 @@ const UserData = ({}) => {
     return () => {
       isMounted = false;
     };
-  }, [organizationId, unitsOrganizationId, users, organizationUnits]);
+  }, [users, organizationId, unitsOrganizationId, organizationUnits]);
 
   // Convert API users into table rows.
   const tableData: UserTableRow[] = useMemo(() => {
@@ -298,11 +303,11 @@ const UserData = ({}) => {
 
       // Format assigned units.
       const assignedUnitNames = assignedUnits.map((unit) => {
-        const unitName = unit.organizationUnitName?.trim() || "-";
-        const unitType = unit.organizationUnitType?.trim() || "-";
-        const subType = unit.organizationUnitSubType?.trim() || "-";
+        const unitName = unit.organizationUnitName?.trim() ?? " ";
+        const unitType = unit.organizationUnitType?.trim() ?? " ";
+        const subType = unit.organizationUnitSubType?.trim() ?? " ";
 
-        return `${unitName} - ${unitType} (${subType})`;
+        return `${unitName} - ${unitType} ${subType ? `(${subType})` : " "}`;
       });
 
       return [
@@ -344,10 +349,11 @@ const UserData = ({}) => {
           organizationUnits={organizationUnits}
           isLoadingOrganizationUnits={isLoadingOrganizationUnits}
           onClose={handleCloseEditPopup}
+          onRefresh={() => setRefreshKey((prev) => prev + 1)}
         />
       )}
     </>
   );
 };
 
-export default UserData;
+export default React.memo(UserData);

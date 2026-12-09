@@ -109,6 +109,18 @@
   width: 12px !important;
   height: 12px !important;
 }
+
+:global(#OrganizationOptions.contextsHolders),
+:global(#RoleOptions.contextsHolders),
+:global(#AppsOptions.contextsHolders),
+:global(#UserSearchOptions.contextsHolders) {
+  z-index: 10000 !important;
+}
+
+:global(#UserRolePermissionToaster) {
+  z-index: 10001;
+}
+
 @media (max-width: 640px) {
   .applicationMenu {
     width: 100%;

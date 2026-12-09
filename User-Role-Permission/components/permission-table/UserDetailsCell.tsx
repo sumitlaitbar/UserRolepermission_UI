@@ -10,6 +10,7 @@ import {
 } from "@/lib/Elements/DsComponents/DsContextHolder";
 
 import styles from "./Table.module.css";
+import React from "react";
 
 const POPUP_OPEN_DELAY_MS = 350;
 const POPUP_CLOSE_DELAY_MS = 150;
@@ -142,4 +143,4 @@ const UserDetailsCell = ({
   );
 };
 
-export default UserDetailsCell;
+export default React.memo(UserDetailsCell);

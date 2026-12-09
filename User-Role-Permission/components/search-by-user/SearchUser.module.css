@@ -9,16 +9,9 @@
 
 .searchField {
   position: relative;
-  z-index: 10;
+  z-index: 0;
   width: 100%;
   min-width: 0;
-}
-
-:global(#OrganizationOptions.contextsHolders),
-:global(#RoleOptions.contextsHolders),
-:global(#AppsOptions.contextsHolders),
-:global(#UserSearchOptions.contextsHolders) {
-  z-index: 10000 !important;
 }
 
 .searchField .fullWidthSearch {

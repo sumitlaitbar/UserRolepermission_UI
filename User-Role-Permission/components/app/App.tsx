@@ -11,7 +11,6 @@ interface AppsProps {
   organizationId: number | undefined;
   roleIds?: string[];
 }
-
 const Apps: React.FC<AppsProps> = ({ organizationId, roleIds = [] }) => {
   const { context, ActionContext } = useUserRolePermissionContext();
 
@@ -30,26 +29,18 @@ const Apps: React.FC<AppsProps> = ({ organizationId, roleIds = [] }) => {
       }
 
       try {
-        console.log("Organization IDs:", organizationId);
-        console.log("Role IDs sent to Apps API:", roleIds);
-
         const data = await getApps(organizationId, roleIds);
 
         if (!isActive) return;
 
-        console.log("Apps API response:", data);
-
-        const options: DsSelectOption[] = data.map((app, index) => ({
+        const options: DsSelectOption[] = data.map((app) => ({
           label: app.appName,
-          // value: `${app.appId}-${index}`, if duplicate
           value: String(app.appId),
         }));
 
         setAppOptions(options);
-      } catch (error) {
+      } catch {
         if (!isActive) return;
-
-        console.error("Fetching apps failed:", error);
         setAppOptions([]);
         setSelectedApps([]);
       }
@@ -78,4 +69,4 @@ const Apps: React.FC<AppsProps> = ({ organizationId, roleIds = [] }) => {
   );
 };
 
-export default Apps;
+export default React.memo(Apps);

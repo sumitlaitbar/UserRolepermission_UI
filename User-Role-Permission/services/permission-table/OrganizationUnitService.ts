@@ -44,10 +44,6 @@ export const getOrganizationUnit = async (
     ResponseLevel: 1,
   };
 
-  try {
-    console.log("Organization Unit URL:", url);
-    console.log("Organization ID:", organizationId);
-    console.log("Request Body:", requestBody);
 
     const response = await fetch(url, {
       method: "POST",
@@ -59,40 +55,24 @@ export const getOrganizationUnit = async (
       cache: "no-store",
     });
 
-    const responseText = await response.text();
-
-    console.log("Response Status:", response.status);
-    console.log("Response Body:", responseText);
 
     if (!response.ok) {
       throw new Error(
-        `Organization Unit API failed: ${response.status} - ${responseText}`
+        `Failed to fetch organization units. Status: ${response.status}`
       );
     }
 
-    const data: OrganizationUnitApiResponse = JSON.parse(responseText);
+    const data: OrganizationUnitApiResponse = await response.json();
+    
+    const rawunits = data?.result?.organization?.units ?? [];
 
-    const rawUnits = data.result?.organization?.units ?? [];
-
-    // Convert ERP response into the frontend OrganizationUnit format.
-    const units: OrganizationUnit[] = rawUnits
-      .map((unit) => ({
-        organizationUnitId: Number(unit.details?.id),
-        organizationUnitName: unit.details?.name ?? "",
-        organizationUnitType: unit.details?.type ?? "",
-        organizationUnitSubType: unit.details?.subType ?? "",
-      }))
-      .filter(
-        (unit) =>
-          isFinite(unit.organizationUnitId) &&
-          unit.organizationUnitId > 0
-      );
-
-    console.log("Mapped Organization Units:", units);
+    const units: OrganizationUnit[] = rawunits.map((unit)=>({
+     organizationUnitId: unit.details?.id ?? 0,
+     organizationUnitName: unit.details?.name ?? "",
+     organizationUnitType: unit.details?.type ?? "",
+     organizationUnitSubType: unit.details?.subType ?? null,
+    }))
+    .filter((unit)=>Number.isFinite(unit.organizationUnitId) && unit.organizationUnitId > 0);
 
     return units;
-  } catch (error) {
-    console.error("Organization Unit API Error:", error);
-    throw error;
-  }
-};
+};  

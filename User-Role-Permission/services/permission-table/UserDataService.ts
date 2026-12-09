@@ -14,7 +14,8 @@
   export const getAllusers = async (
     filters: GetAllUsersParams = {}
   ) => {
-    try {
+      const PAGE_SIZE_DEFAULT = 100;
+      
       const queryParams = new URLSearchParams();
 
       // Organization filter
@@ -29,20 +30,23 @@
       }
 
       // Role filters
-      filters.roleIds?.forEach((roleId) => {
-        queryParams.append("roleIds", String(roleId));
-      });
+      if (filters.roleIds?.length) {  
+        filters.roleIds.forEach((roleId) => {
+          queryParams.append("roleIds", String(roleId));
+        })
+      }
 
-      // App filters
-      filters.appIds?.forEach((appId) => {
-        queryParams.append("appIds", String(appId));
-      });
-
+        // App filters
+        if(filters.appIds?.length) {
+          filters.appIds.forEach((appId) => {
+            queryParams.append("appIds", String(appId));
+          });
+        }
+    
       // Search filter
       if (filters.searchTerm) {
         queryParams.append("searchTerm", filters.searchTerm);
       }
-
       // Status filter
       if (filters.status) {
         queryParams.append("status", filters.status);
@@ -56,73 +60,27 @@
 
       queryParams.append(
         "pageSize",
-        String(filters.pageSize ?? 100)
+        String(filters.pageSize ?? PAGE_SIZE_DEFAULT)
       );
-
+    
+  
       const url = `${BASE_URL}/api/users?${queryParams.toString()}`;
-
-      console.log("Users API URL:", url);
 
       const response = await fetch(url, {
         method: "GET",
       });
 
       if (!response.ok) {
-        throw new Error(`API Error: ${response.status}`);
+        throw new Error(`HTTP error! status: ${response.status}`);
       }
 
       const result = await response.json();
 
-      console.log("Users API Response:", result);
-
       return result;
-
-    } catch (error) {
-      console.error("Error fetching users:", error);
-      throw error;
     }
-  };
-
-  // NEW: Fetch organization-unit assignments for multiple users
-  // export const getUserRolesByUsers = async (
-  //   userIds: number[],
-  //   organizationUnitIds: number[]
-  // ): Promise<{ userId: number; organizationUnitId: number }[]> => {
-  //   try {
-  //     if (userIds.length === 0 || organizationUnitIds.length === 0) {
-  //       return [];
-  //     }
-
-  //     const response = await fetch(
-  //       `${BASE_URL}/api/user-roles/by-users`,
-  //       {
-  //         method: "POST",
-  //         headers: {
-  //           "Content-Type": "application/json",
-  //           accept: "*/*",
-  //         },
-  //         body: JSON.stringify({
-  //           userIds,
-  //           organizationUnitIds,
-  //         }),
-  //       }
-  //     );
-
-  //     if (!response.ok) {
-  //       throw new Error(`User Role API Error: ${response.status}`);
-  //     }
-
-  //     const result = await response.json();
-
-  //     console.log("User Role Assignments API Response:", result);
-
-  //     return result;
-  //   } catch (error) {
-  //     console.error("Error fetching user role assignments:", error);
-  //     throw error;
-  //   }
-  // };
-
+    
+  
+    
 
   // NEW: Fetch organization-unit assignments for multiple users
   export const getUserRolesByUsers = async (
@@ -136,9 +94,6 @@
       organizationUnitIds,
     };
 
-    console.log("User Role API URL:", url);
-    console.log("User Role API Request:", requestBody);
-
     const response = await fetch(url, {
       method: "POST",
       headers: {
@@ -148,16 +103,14 @@
       body: JSON.stringify(requestBody),
     });
 
-    const responseText = await response.text();
-
-    console.log("User Role API Status:", response.status);
-    console.log("User Role API Response:", responseText);
-
     if (!response.ok) {
       throw new Error(
-        `User Role API Error: ${response.status} - ${responseText}`
+        `User Role API Error: ${response.status}`
       );
     }
 
-    return responseText ? JSON.parse(responseText) : [];
+    const data = await response.json();
+
+    return data
   };
+

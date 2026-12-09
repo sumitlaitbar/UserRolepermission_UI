@@ -85,12 +85,17 @@ export interface UserRoleApiResponse {
 
 // One assignment sent to PATCH API
 export interface UpdateUserRoleAssignmentRequest {
-  userRoleId: number;
+  userRoleId: number | null;
+  roleId: number;
   organizationUnitId: number;
+  isDefault: boolean;
+  isProfileVisible: boolean;
 }
 
 // PATCH request body
 export interface UpdateUserRoleRequest {
+  userId: number;
+  roleIdsToSync: number[];
   assignments: UpdateUserRoleAssignmentRequest[];
 }
 

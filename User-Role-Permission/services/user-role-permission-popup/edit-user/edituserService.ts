@@ -11,7 +11,7 @@ import {
 export const getUserRoles = async (
   userId: number
 ): Promise<UserRoleApiResponse[]> => {
-  try {
+  
     const response = await fetch(
       `${BASE_URL}/api/user-roles/${userId}`,
       {
@@ -26,10 +26,7 @@ export const getUserRoles = async (
     }
 
     return await response.json();
-  } catch (error) {
-    console.error("Error fetching user roles:", error);
-    throw error;
-  }
+
 };
 
 // PATCH existing role assignments
@@ -37,7 +34,7 @@ export const updateUserRoles = async (
   userId: number,
   payload: UpdateUserRoleRequest
 ): Promise<UpdateUserRoleResponse> => {
-  try {
+
     const response = await fetch(
       `${BASE_URL}/api/user-roles`,
       {
@@ -46,9 +43,9 @@ export const updateUserRoles = async (
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          userId:userId,
-          assignments:payload.assignments
-      }),
+          ...payload,
+          userId,
+        }),
       }
     );
 
@@ -61,8 +58,4 @@ export const updateUserRoles = async (
     }
 
     return await response.json();
-  } catch (error) {
-    console.error("Error updating user roles:", error);
-    throw error;
-  }
 };

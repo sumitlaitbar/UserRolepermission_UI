@@ -9,7 +9,6 @@ export interface RoleApiResponse {
 export const getRoles = async (
   organizationId: number | undefined
 ): Promise<RoleApiResponse[]> => {
-  try {
     const params = new URLSearchParams();
 
     if(organizationId!==undefined)
@@ -33,8 +32,5 @@ export const getRoles = async (
     const data: RoleApiResponse[] = await response.json();
 
     return data;
-  } catch (error) {
-    console.error("Error fetching roles:", error);
-    throw error;
-  }
+  
 };

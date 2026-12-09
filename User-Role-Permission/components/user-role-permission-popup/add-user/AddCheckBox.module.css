@@ -1,0 +1,107 @@
+:global(#AddCheckboxPopup) {
+  z-index: 110;
+}
+
+.checkboxDetailPopup {
+  width: min(500px, 50vw);
+  min-width: min(500px, 50vw);
+  max-width: min(500px, 50vw);
+  height: 60vh;
+  min-height: 0;
+  max-height: 60vh !important;
+}
+
+.checkboxDetailPopup > :global(div:last-child) {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  height: auto;
+  overflow: hidden;
+}
+
+.checkboxPopup {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 5px 20px 0;
+}
+
+.checkboxTable {
+  flex: 1 1 0;
+  width: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.checkboxTable :global(.thead),
+.checkboxTable :global(.tbody),
+.checkboxTable :global(.headerRow),
+.checkboxTable :global(.tbody > div) {
+  width: 100%;
+  min-width: 0 !important;
+}
+
+.checkboxTable :global(.thead) {
+  min-width: 100% !important;
+  flex: 0 0 auto;
+}
+
+.checkboxTable :global(.table) {
+  height: 100%;
+  min-height: 0;
+}
+
+.checkboxTable :global(.thead) {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.checkboxTable :global(.th) {
+  background: #e9e9e9;
+  align-items: center;
+  padding: 10px 16px;
+}
+
+.checkboxTable :global(.td) {
+  height: 54px;
+  min-height: 54px;
+  align-items: center;
+  padding: 10px 16px;
+}
+
+.checkboxTable :global(.tr) {
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+}
+
+.locationColumn {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.checkboxColumn {
+  flex: 0 0 29.25%;
+  justify-content: flex-start;
+}
+
+.checkboxFooter {
+  display: flex;
+  flex: 0 0 auto;
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  justify-content: flex-end;
+  padding-top: 8px;
+  margin-bottom: 12px;
+  background: var(--background);
+}

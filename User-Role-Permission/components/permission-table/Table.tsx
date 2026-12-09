@@ -12,6 +12,7 @@ import { TableProvider } from "@/lib/Elements/DsComponents/DsTableNew/TableProvi
 import Table from "@/lib/Elements/DsComponents/DsTableNew/Table";
 import Pagination from "@/lib/Elements/DsComponents/DsTableNew/Pagination";
 import { useUserRolePermissionContext } from "@/User-Role-Permission/context/UserRolePermissionContext";
+import React from "react";
 
 const TableData = ({
   data,
@@ -24,7 +25,9 @@ const TableData = ({
 }: TableComponentProps) => {
   const { context } = useUserRolePermissionContext();
   const { selectedOrganization } = context;
+
   const isOrganizationSelected = Boolean(selectedOrganization?.value);
+
   const columns: TableColumn[] = useMemo(
     () => [
       {
@@ -75,22 +78,32 @@ const TableData = ({
         accessor: "rowId",
         className: styles.ActionColumn,
 
-        cellRenderer: (_value, row) => (
-          <button
-            type="button"
-            className={styles.editIcon}
-            aria-label="Edit user role permissions"
-            title={!isOrganizationSelected ? "Select an organization" : "Edit"}
-            disabled={!isOrganizationSelected}
-            onClick={() => {
-              if (row.rowId !== undefined && row.rowId !== null) {
-                onEdit(Number(row.rowId));
-              }
-            }}
-          >
-            <IconFactory name="edit" />
-          </button>
-        ),
+        cellRenderer: (_value, row) => {
+          const hasAssignedLocations =
+            Array.isArray(row.organizationUnits) && row.organizationUnits.length > 0;
+          const isEditDisabled = !hasAssignedLocations;
+          let editTitle = "User has no assigned locations";
+          if (hasAssignedLocations) {
+            editTitle = "Edit";
+          }
+
+          return (
+            <button
+              type="button"
+              className={styles.editIcon}
+              title={editTitle}
+              aria-label="Edit user role permissions"
+              disabled={isEditDisabled}
+              onClick={() => {
+                if (row.rowId !== undefined && row.rowId !== null) {
+                  onEdit(Number(row.rowId));
+                }
+              }}
+            >
+              <IconFactory name="edit" />
+            </button>
+          );
+        },
       },
     ],
     [isOrganizationSelected, onEdit]
@@ -103,7 +116,6 @@ const TableData = ({
         columns={columns}
         isScrollable={true}
         isSelectable={false}
-        tableStyle={{ maxHeight: "355px" }}
         pagination={{
           page,
           pageSize,
@@ -122,4 +134,4 @@ const TableData = ({
   );
 };
 
-export default TableData;
+export default React.memo(TableData);

@@ -14,8 +14,6 @@ interface UserRolePermissionContextType {
   appOptions: DsSelectOption[];
   selectedApps: DsSelectOption[];
 
-  // searchUserOptions: datalistOptions[];
-  // selectSearchedUsers: datalistOptions[];
   searchedUsers: string;
 
   users: User[];
@@ -45,8 +43,6 @@ interface UserRolePermissionActionContextType {
   setAppOptions: React.Dispatch<React.SetStateAction<DsSelectOption[]>>;
   setSelectedApps: React.Dispatch<React.SetStateAction<DsSelectOption[]>>;
 
-  // setSearchUserOptions: React.Dispatch<React.SetStateAction<datalistOptions[]>>;
-  // setSelectSearchedUsers: React.Dispatch<React.SetStateAction<datalistOptions[]>>;
   setSearchedUsers: React.Dispatch<SetStateAction<string>>;
 
   setUsers: React.Dispatch<React.SetStateAction<User[]>>;
@@ -90,11 +86,7 @@ export const UserRolePermissionContextProvider: React.FC<{
   // App states
   const [appOptions, setAppOptions] = useState<DsSelectOption[]>([]);
   const [selectedApps, setSelectedApps] = useState<DsSelectOption[]>([]);
-
-  // User search states
-  // const [searchUserOptions, setSearchUserOptions] = useState<datalistOptions[]>([]);
-  // const [selectSearchedUsers, setSelectSearchedUsers] = useState<datalistOptions[]>([]);
-
+  //search user states
   const [searchedUsers, setSearchedUsers] = useState("");
 
   // fetch users
@@ -126,8 +118,6 @@ export const UserRolePermissionContextProvider: React.FC<{
       selectedRoles,
       appOptions,
       selectedApps,
-      // searchUserOptions,
-      // selectSearchedUsers,
 
       searchedUsers,
       users,
@@ -151,8 +141,6 @@ export const UserRolePermissionContextProvider: React.FC<{
       selectedRoles,
       appOptions,
       selectedApps,
-      // searchUserOptions,
-      // selectSearchedUsers,
 
       searchedUsers,
       users,
@@ -180,8 +168,6 @@ export const UserRolePermissionContextProvider: React.FC<{
       setSelectedRoles,
       setAppOptions,
       setSelectedApps,
-      // setSearchUserOptions,
-      // setSelectSearchedUsers,
 
       setSearchedUsers,
       setUsers,
@@ -208,8 +194,6 @@ export const UserRolePermissionContextProvider: React.FC<{
       setSelectedRoles,
       setAppOptions,
       setSelectedApps,
-      // setSearchUserOptions,
-      // setSelectSearchedUsers,
 
       setSearchedUsers,
       setUsers,

@@ -13,26 +13,18 @@ export interface OrganizationApiResponse {
 
 
 export const getOrganizations = async():Promise<OrganizationApiResponse[]> => {
-    try {
-        const response = await fetch(`${BASE_URL}/api/Organizations`,{
+    
+    const response = await fetch(`${BASE_URL}/api/Organizations`,{
             method: "GET",
             headers:{
                 "Content-Type": "application/json",
             }
-
         });
         if (!response.ok) {
             throw new Error(`HTTP error! status: ${response.status}`);
         }
 
+        const data: OrganizationApiResponse[] = await response.json();    
 
-        const data: OrganizationApiResponse[] = await response.json();       
         return data;
-
-        
-    }
-    catch (error) {
-        console.error("Error fetching organizations:", error);
-        return [];
-    }
 }

@@ -22,6 +22,14 @@ export interface RoleOption {
   roleName: string;
 }
 
+// Apps by RoleIds 
+export interface RoleAppResponse {
+  roleId: number;
+  roleName: string;
+  appId: number;
+  appName: string;
+}
+
 // Organization unit details
 export interface OrganizationUnit {
   organizationUnitId: number;
@@ -59,18 +67,6 @@ export interface UserTableRow {
   userDetails: User;
 }
 
-
-// Table component props
-export interface TableComponentProps {
-  data: UserTableRow[];
-  page: number;
-  pageSize: number;
-  totalCount: number;
-  onPageChange: (page: number) => void;
-  onPageSizeChange: (size: number) => void;
-  onEdit: (userId: number) => void;
-}
-
 // Existing user-role assignment returned by GET API
 export interface UserRoleApiResponse {
   userRoleId: number;
@@ -83,62 +79,10 @@ export interface UserRoleApiResponse {
   createdDate?: string | null;
 }
 
-// One assignment sent to PATCH API
-export interface UpdateUserRoleAssignmentRequest {
-  userRoleId: number | null;
-  roleId: number;
-  organizationUnitId: number;
-  isDefault: boolean;
-  isProfileVisible: boolean;
-}
-
-// PATCH request body
-export interface UpdateUserRoleRequest {
-  userId: number;
-  roleIdsToSync: number[];
-  assignments: UpdateUserRoleAssignmentRequest[];
-}
-
-// PATCH API response
-export interface UpdateUserRoleResponse {
-  success: boolean;
-  message: string;
-  userId: number;
-  updatedAssignments?: number;
-}
-
-// Assignment object required by POST API
-export interface AddUserRoleAssignment {
-  roleId: number;
-  organizationUnitId: number;
-  isDefault: boolean;
-  isProfileVisible: boolean;
-}
-
-// POST request body
-export interface AddUserRoleRequest {
-  userId: number;
-  assignments: AddUserRoleAssignment[];
-}
-
-// POST API response
-export interface AddUserRoleResponse {
-  success: boolean;
-  message: string;
-  userId: number;
-  createdAssignments: number;
-}
-
 
 // Bulk user-role assignment response
 export interface UserOrganizationUnitAssignment {
   userId: number;
   organizationUnitId: number;
 }
-// Apps by RoleIds 
-export interface RoleAppResponse {
-  roleId: number;
-  roleName: string;
-  appId: number;
-  appName: string;
-}
+

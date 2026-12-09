@@ -52,7 +52,6 @@ export const getAppsByRoleIds = async (
   ];
 
   if (uniqueRoleIds.length === 0) {
-    console.warn("No RoleIds provided to getAppsByRoleIds.");
     return [];
   }
 
@@ -66,9 +65,6 @@ export const getAppsByRoleIds = async (
 
   const url = `${BASE_URL}/api/Roles/Apps?${params.toString()}`;
 
-  console.log("GET APPS BY ROLE IDS URL:", url);
-  console.log("OrganizationId:", organizationId);
-  console.log("RoleIds:", uniqueRoleIds);
 
   const response = await fetch(url, {
     method: "GET",
@@ -77,21 +73,14 @@ export const getAppsByRoleIds = async (
     },
   });
 
-  console.log("Apps API HTTP Status:", response.status);
 
   if (!response.ok) {
-    const errorText = await response.text();
-
-    console.error("Apps API ERROR:", errorText);
-
     throw new Error(
       `Failed to fetch apps for selected roles. Status: ${response.status}`
     );
   }
 
   const result: RoleAppResponse[] = await response.json();
-
-  console.log("Apps API FULL RESPONSE:", result);
 
   return result;
 };

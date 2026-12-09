@@ -2,7 +2,6 @@
 
 import { useUserRolePermissionContext } from "@/User-Role-Permission/context/UserRolePermissionContext";
 import React, { useEffect } from "react";
-
 import styles from "./Role.module.css";
 import { getRoles } from "@/User-Role-Permission/services/role/roleService";
 import { DsSelectOption } from "@/lib/Elements/DsComponents/DsSelect/DsSingleSelect";
@@ -32,13 +31,11 @@ const Role: React.FC<RoleProps> = ({ organizationId }) => {
         const data = await getRoles(organizationId);
         if (!isActive) return;
 
-        console.log("roles", data);
-
         const options: DsSelectOption[] = data.map((role) => ({
           label: role.roleName,
           value: role.roleIds.map(String).join(","),
         }));
-        console.log("roleOptions", options);
+
         setRoleOptions(options);
       } catch {
         if (!isActive) return;

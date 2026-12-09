@@ -1,11 +1,6 @@
 
 import { BASE_URL } from "@/User-Role-Permission/constants/env";
-
-import type {
-  AddUserRoleRequest,
-  AddUserRoleResponse,
-} from "@/User-Role-Permission/types/type";
-
+import { AddUserRoleRequest, AddUserRoleResponse } from "@/User-Role-Permission/types/add-user/addUserRole.types";
 
 export const addUserRoles = async (
   request: AddUserRoleRequest

@@ -1,38 +1,20 @@
 "use client";
 
 import { useMemo } from "react";
-
 import styles from "./AddUserRoleTable.module.css";
-
 import DsSingleSelect, {
   DsSelectOption,
 } from "@/lib/Elements/DsComponents/DsSelect/DsSingleSelect";
-
 import DsMultiSelect from "@/lib/Elements/DsComponents/DsSelect/DsMultiSelect";
-
 import IconFactory from "@/lib/Elements/IconComponent";
-
 import { TableProvider } from "@/lib/Elements/DsComponents/DsTableNew/TableProvider";
 import Table from "@/lib/Elements/DsComponents/DsTableNew/Table";
-import { TableColumn, TableRowData } from "@/lib/Elements/DsComponents/DsTableNew/types";
-
-export interface LocationFlags {
-  isDefault: boolean;
-  isProfileVisible: boolean;
-}
-export interface AssignmentRow {
-  id: number;
-  selectedApp: DsSelectOption | null;
-  selectedUnits: DsSelectOption[];
-  locationFlags?: Record<string, LocationFlags>;
-}
-
-interface AddUserRoleTableRow extends TableRowData {
-  rowId: number;
-  id: number;
-  selectedApp: DsSelectOption | null;
-  selectedUnits: DsSelectOption[];
-}
+import { TableColumn } from "@/lib/Elements/DsComponents/DsTableNew/types";
+import {
+  AddUserRoleTableRow,
+  AssignmentRow,
+} from "@/User-Role-Permission/types/add-user/addUserRole.types";
+import React from "react";
 
 interface AddUserRoleTableProps {
   rows: AssignmentRow[];
@@ -175,4 +157,4 @@ const AddUserRoleTable = ({
   );
 };
 
-export default AddUserRoleTable;
+export default React.memo(AddUserRoleTable);

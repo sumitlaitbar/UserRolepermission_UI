@@ -88,6 +88,10 @@
   flex-wrap: nowrap;
 }
 
+.roleCard :global(.tbody .td) {
+  border-bottom: 0;
+}
+
 .roleCard :global(.th),
 .roleCard :global(.td) {
   box-sizing: border-box;
@@ -162,4 +166,3 @@
   opacity: 0.35;
   cursor: not-allowed;
 }
-

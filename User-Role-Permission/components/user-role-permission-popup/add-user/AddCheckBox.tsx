@@ -1,30 +1,22 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-
 import DsPopup, { ClosePopup } from "@/lib/Elements/DsComponents/DsPopup/DsPopup";
-
 import DsCheckbox from "@/lib/Elements/DsComponents/DsCheckbox/DsCheckbox";
 import DsButton from "@/lib/Elements/DsComponents/DsButtons/DsButton";
-
 import { TableProvider } from "@/lib/Elements/DsComponents/DsTableNew/TableProvider";
-
 import Table from "@/lib/Elements/DsComponents/DsTableNew/Table";
-
-import { TableColumn, TableRowData } from "@/lib/Elements/DsComponents/DsTableNew/types";
-
-import { LocationFlags } from "./AddUserRoleTable";
+import { TableColumn } from "@/lib/Elements/DsComponents/DsTableNew/types";
 import { DsSelectOption } from "@/lib/Elements/DsComponents/DsSelect/DsSingleSelect";
 import styles from "./AddCheckBox.module.css";
-const POPUP_ID = "AddCheckboxPopup";
+import {
+  AddCheckboxRow,
+  LocationFlags,
+} from "@/User-Role-Permission/types/add-user/addUserRole.types";
+import { getLocationId } from "@/User-Role-Permission/utils/add-user/addUserRole.helpers";
+import React from "react";
 
-interface AddCheckboxRow extends TableRowData {
-  rowId: number;
-  locationId: string;
-  locationName: string;
-  isDefault: boolean;
-  isProfileVisible: boolean;
-}
+const POPUP_ID = "AddCheckboxPopup";
 
 interface AddCheckboxProps {
   isOpen: boolean;
@@ -36,16 +28,6 @@ interface AddCheckboxProps {
   onClose: () => void;
 }
 
-export const getLocationId = (value: DsSelectOption["value"]): string => {
-  if (typeof value === "string") {
-    return value;
-  }
-
-  return value
-    .map((option) => getLocationId(option.value))
-    .filter(Boolean)
-    .join(",");
-};
 const AddCheckBox = ({
   isOpen,
   roleName,
@@ -204,4 +186,4 @@ const AddCheckBox = ({
   );
 };
 
-export default AddCheckBox;
+export default React.memo(AddCheckBox);

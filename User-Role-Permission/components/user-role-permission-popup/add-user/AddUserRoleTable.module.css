@@ -94,6 +94,10 @@
   flex-wrap: nowrap;
 }
 
+.assignmentTable :global(.tbody .td) {
+  border-bottom: 0;
+}
+
 .assignmentTable :global(.th),
 .assignmentTable :global(.td) {
   box-sizing: border-box;

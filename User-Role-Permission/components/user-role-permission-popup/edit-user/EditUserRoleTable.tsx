@@ -8,44 +8,32 @@ import DsSingleSelect, {
 } from "@/lib/Elements/DsComponents/DsSelect/DsSingleSelect";
 
 import IconFactory from "@/lib/Elements/IconComponent";
-
 import { OrganizationUnit, RoleAppResponse } from "@/User-Role-Permission/types/type";
-
 import { TableProvider } from "@/lib/Elements/DsComponents/DsTableNew/TableProvider";
-import { TableColumn, TableRowData } from "@/lib/Elements/DsComponents/DsTableNew/types";
+import { TableColumn } from "@/lib/Elements/DsComponents/DsTableNew/types";
 import Table from "@/lib/Elements/DsComponents/DsTableNew/Table";
 
 import styles from "./EditUserRoleTable.module.css";
 import CheckBoxPopup from "./CheckBoxPopup";
 import { ClosePopup } from "@/lib/Elements/DsComponents/DsPopup/DsPopup";
 import { closeContext } from "@/lib/Elements/DsComponents/DsContextHolder";
-
-export interface EditableAppRow extends TableRowData {
-  rowId: string;
-  roleId: number | null;
-  roleName: string;
-  appId: number | null;
-  appName: string;
-  isDraft: boolean;
-  sourceRowId?: string;
-}
-
-export interface AssignmentFlags {
-  [key: string]: {
-    isDefault: boolean;
-    isProfileVisible: boolean;
-  };
-}
+import {
+  AssignmentFlags,
+  EditableAppRow,
+} from "@/User-Role-Permission/types/edit-user/editUserRole.types";
+import {
+  appOptionValue,
+  getEffectiveRoleId,
+  normalizeRoleName,
+} from "@/User-Role-Permission/utils/edit-user/editUserRole.helpers";
 
 interface EditUserRoleTableProps {
   userId: number;
-
   appRows: EditableAppRow[];
   roleApps: RoleAppResponse[];
   roleOptions: DsSelectOption[];
 
   organizationUnits: OrganizationUnit[];
-
   locationsByRoleId: Record<number, DsSelectOption[]>;
   draftLocationsByRowId: Record<string, DsSelectOption[]>;
 
@@ -67,36 +55,11 @@ interface EditUserRoleTableProps {
   ) => void;
 
   onAddRow: (sourceRowId: string) => void;
-
   onDraftAppChange: (draftRowId: string, option: DsSelectOption | undefined) => void;
-
   onRemoveDraft: (rowId: string) => void;
 }
 
-const normalizeRoleName = (value: string | undefined): string => (value ?? "").trim().toLowerCase();
-
-const appOptionValue = (app: RoleAppResponse): string =>
-  `${Number(app.roleId)}:${Number(app.appId)}`;
-
-export const getEffectiveRoleId = (
-  row: EditableAppRow,
-  appRows: EditableAppRow[]
-): number | null => {
-  let currentRow = row;
-
-  while (currentRow.roleId === null && currentRow.sourceRowId) {
-    const sourceRow = appRows.find((item) => item.rowId === currentRow.sourceRowId);
-
-    if (!sourceRow) {
-      return null;
-    }
-
-    currentRow = sourceRow;
-  }
-
-  return currentRow.roleId;
-};
-
+// eslint-disable-next-line max-lines-per-function
 const EditUserRoleTable = ({
   userId,
   appRows,
@@ -139,10 +102,6 @@ const EditUserRoleTable = ({
     };
   }, [appRows, userId]);
 
-  // --------------------------------------------------
-  // GET ALL ACTUAL ROLE IDS FOR A ROLE NAME
-  // --------------------------------------------------
-
   const getRoleIdsByName = (roleName: string): number[] => {
     const normalizedName = normalizeRoleName(roleName);
 
@@ -159,10 +118,6 @@ const EditUserRoleTable = ({
       ),
     ];
   };
-
-  // --------------------------------------------------
-  // GROUP APPLICATION ROWS BY DISPLAY ROLE NAME
-  // --------------------------------------------------
 
   const roleTables = useMemo(() => {
     const groups = new Map<
@@ -213,10 +168,6 @@ const EditUserRoleTable = ({
     return Array.from(groups.values());
   }, [appRows]);
 
-  // --------------------------------------------------
-  // GET AVAILABLE APPS FOR A DRAFT ROW
-  // --------------------------------------------------
-
   const getAppOptions = (
     row: EditableAppRow,
     excludedRowId: string | null = row.rowId
@@ -256,154 +207,163 @@ const EditUserRoleTable = ({
     }));
   };
 
-  // --------------------------------------------------
-  // TABLE COLUMNS
-  // --------------------------------------------------
+  const columns = useMemo<TableColumn[]>(
+    () => [
+      {
+        id: "app",
+        header: "App",
+        accessor: "appName",
+        className: styles.appColumn,
 
-  const columns: TableColumn[] = [
-    {
-      id: "app",
-      header: "App",
-      accessor: "appName",
-      className: styles.appColumn,
+        cellRenderer: (_value, row) => {
+          const current = row as EditableAppRow;
 
-      cellRenderer: (_value, row) => {
-        const current = row as EditableAppRow;
+          const selected =
+            current.roleId === null || current.appId === null
+              ? undefined
+              : roleApps.find(
+                  (app) =>
+                    Number(app.roleId) === Number(current.roleId) &&
+                    Number(app.appId) === Number(current.appId)
+                );
 
-        const selected =
-          current.roleId === null || current.appId === null
-            ? undefined
-            : roleApps.find(
-                (app) =>
-                  Number(app.roleId) === Number(current.roleId) &&
-                  Number(app.appId) === Number(current.appId)
-              );
+          const selectedOption = selected
+            ? {
+                value: appOptionValue(selected),
+                label: selected.appName,
+              }
+            : undefined;
 
-        const selectedOption = selected
-          ? {
-              value: appOptionValue(selected),
-              label: selected.appName,
-            }
-          : undefined;
+          // Calculate the actual options array here.
+          const appOptions = current.isDraft
+            ? getAppOptions(current)
+            : selectedOption
+              ? [selectedOption]
+              : [];
 
-        // Calculate the actual options array here.
-        const appOptions = current.isDraft
-          ? getAppOptions(current)
-          : selectedOption
-            ? [selectedOption]
-            : [];
-
-        return (
-          <DsSingleSelect
-            key={`app-${userId}-${current.rowId}`}
-            id={`app-${userId}-${current.rowId}`}
-            options={appOptions}
-            selectedOption={selectedOption}
-            placeholder="Select App"
-            // label=""
-            setSelectOption={(option) => onDraftAppChange(current.rowId, option)}
-          />
-        );
+          return (
+            <DsSingleSelect
+              key={`app-${userId}-${current.rowId}`}
+              id={`app-${userId}-${current.rowId}`}
+              options={appOptions}
+              selectedOption={selectedOption}
+              placeholder="Select App"
+              // label=""
+              setSelectOption={(option) => onDraftAppChange(current.rowId, option)}
+            />
+          );
+        },
       },
-    },
 
-    {
-      id: "location",
-      header: "Location",
-      accessor: "roleName",
-      className: styles.locationColumn,
+      {
+        id: "location",
+        header: "Location",
+        accessor: "roleName",
+        className: styles.locationColumn,
 
-      cellRenderer: (_value, row) => {
-        const current = row as EditableAppRow;
+        cellRenderer: (_value, row) => {
+          const current = row as EditableAppRow;
 
-        const selectedLocations = current.isDraft
-          ? (draftLocationsByRowId[current.rowId] ?? [])
-          : current.roleId === null
-            ? []
-            : (locationsByRoleId[current.roleId] ?? []);
+          const selectedLocations = current.isDraft
+            ? (draftLocationsByRowId[current.rowId] ?? [])
+            : current.roleId === null
+              ? []
+              : (locationsByRoleId[current.roleId] ?? []);
 
-        return (
-          <DsMultiSelect
-            id={`location-${userId}-${current.rowId}`}
-            options={organizationUnitOptions}
-            selectedOptions={selectedLocations}
-            setSelectOptions={(options) =>
-              onLocationChange(current.rowId, current.roleId, current.isDraft, options)
-            }
-            placeholder="Select Location"
-            isOptionMultiLine={true}
-            isTypeSearchable={true}
-          />
-        );
+          return (
+            <DsMultiSelect
+              id={`location-${userId}-${current.rowId}`}
+              options={organizationUnitOptions}
+              selectedOptions={selectedLocations}
+              setSelectOptions={(options) =>
+                onLocationChange(current.rowId, current.roleId, current.isDraft, options)
+              }
+              placeholder="Select Location"
+              isOptionMultiLine={true}
+              isTypeSearchable={true}
+            />
+          );
+        },
       },
-    },
 
-    {
-      id: "action",
-      header: "Action",
-      accessor: "rowId",
-      className: styles.actionColumn,
+      {
+        id: "action",
+        header: "Action",
+        accessor: "rowId",
+        className: styles.actionColumn,
 
-      cellRenderer: (_value, row) => {
-        const current = row as EditableAppRow;
-        const hasAvailableApps = getAppOptions(current, null).length > 0;
-        const canEdit = !current.isDraft || (current.roleId !== null && current.appId !== null);
-        let addButtonTitle = "No more apps available";
+        cellRenderer: (_value, row) => {
+          const current = row as EditableAppRow;
+          const hasAvailableApps = getAppOptions(current, null).length > 0;
+          const canEdit = !current.isDraft || (current.roleId !== null && current.appId !== null);
+          let addButtonTitle = "No more apps available";
 
-        if (current.isDraft) {
-          addButtonTitle = "Cannot add from a draft row";
-        } else if (hasAvailableApps) {
-          addButtonTitle = "Add";
-        }
+          if (current.isDraft) {
+            addButtonTitle = "Cannot add from a draft row";
+          } else if (hasAvailableApps) {
+            addButtonTitle = "Add";
+          }
 
-        return (
-          <div className={styles.tableActions}>
-            <button
-              type="button"
-              title={canEdit ? "Edit" : "Select an app before editing"}
-              aria-label={`Edit ${current.appName || "application"}`}
-              disabled={!canEdit}
-              onClick={() => {
-                const roleId = getEffectiveRoleId(current, appRows);
+          return (
+            <div className={styles.tableActions}>
+              <button
+                type="button"
+                title={canEdit ? "Edit" : "Select an app before editing"}
+                aria-label={`Edit ${current.appName || "application"}`}
+                disabled={!canEdit}
+                onClick={() => {
+                  const roleId = getEffectiveRoleId(current, appRows);
 
-                setEditingRow(roleId === null ? current : { ...current, roleId });
-              }}
-            >
-              <IconFactory name="edit" />
-            </button>
+                  setEditingRow(roleId === null ? current : { ...current, roleId });
+                }}
+              >
+                <IconFactory name="edit" />
+              </button>
 
-            <button
-              type="button"
-              title={addButtonTitle}
-              aria-label={`Add application after ${current.appName || "draft"}`}
-              disabled={current.isDraft || !hasAvailableApps}
-              onClick={() => onAddRow(current.rowId)}
-            >
-              <IconFactory name="add" />
-            </button>
+              <button
+                type="button"
+                title={addButtonTitle}
+                aria-label={`Add application after ${current.appName || "draft"}`}
+                disabled={current.isDraft || !hasAvailableApps}
+                onClick={() => onAddRow(current.rowId)}
+              >
+                <IconFactory name="add" />
+              </button>
 
-            <button
-              type="button"
-              title="Delete"
-              aria-label={`Delete ${current.appName || "draft"}`}
-              disabled={!current.isDraft}
-              onClick={() => {
-                if (current.isDraft) {
-                  onRemoveDraft(current.rowId);
-                }
-              }}
-            >
-              <IconFactory name="trash" />
-            </button>
-          </div>
-        );
+              <button
+                type="button"
+                title="Delete"
+                aria-label={`Delete ${current.appName || "draft"}`}
+                disabled={!current.isDraft}
+                onClick={() => {
+                  if (current.isDraft) {
+                    onRemoveDraft(current.rowId);
+                  }
+                }}
+              >
+                <IconFactory name="trash" />
+              </button>
+            </div>
+          );
+        },
       },
-    },
-  ];
-
-  // --------------------------------------------------
-  // LOCATIONS FOR EDIT POPUP
-  // --------------------------------------------------
+    ],
+    [
+      editingRow,
+      setEditingRow,
+      appRows,
+      roleApps,
+      userId,
+      onDraftAppChange,
+      draftLocationsByRowId,
+      locationsByRoleId,
+      organizationUnitOptions,
+      onLocationChange,
+      onAddRow,
+      onRemoveDraft,
+      getAppOptions,
+    ]
+  );
 
   const editingLocations = !editingRow
     ? []
@@ -412,10 +372,6 @@ const EditUserRoleTable = ({
       : editingRow.roleId === null
         ? []
         : (locationsByRoleId[editingRow.roleId] ?? []);
-
-  // --------------------------------------------------
-  // UI
-  // --------------------------------------------------
 
   return (
     <>
@@ -457,4 +413,4 @@ const EditUserRoleTable = ({
   );
 };
 
-export default EditUserRoleTable;
+export default React.memo(EditUserRoleTable);

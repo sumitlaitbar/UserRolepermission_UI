@@ -3,7 +3,6 @@
 import { useMemo } from "react";
 
 import styles from "./Table.module.css";
-import { TableComponentProps } from "@/User-Role-Permission/types/type";
 import OrganizationUnitCell from "./OrganizationUnitCell";
 import UserDetailsCell from "./UserDetailsCell";
 import { TableColumn } from "@/lib/Elements/DsComponents/DsTableNew/types";
@@ -13,7 +12,17 @@ import Table from "@/lib/Elements/DsComponents/DsTableNew/Table";
 import Pagination from "@/lib/Elements/DsComponents/DsTableNew/Pagination";
 import { useUserRolePermissionContext } from "@/User-Role-Permission/context/UserRolePermissionContext";
 import React from "react";
+import { UserTableRow } from "@/User-Role-Permission/types/type";
 
+export interface TableComponentProps {
+  data: UserTableRow[];
+  page: number;
+  pageSize: number;
+  totalCount: number;
+  onPageChange: (page: number) => void;
+  onPageSizeChange: (size: number) => void;
+  onEdit: (userId: number) => void;
+}
 const TableData = ({
   data,
   page,

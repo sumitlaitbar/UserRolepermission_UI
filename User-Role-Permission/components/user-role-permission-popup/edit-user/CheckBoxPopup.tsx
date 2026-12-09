@@ -9,18 +9,19 @@ import { DsSelectOption } from "@/lib/Elements/DsComponents/DsSelect/DsSingleSel
 import { OrganizationUnit } from "@/User-Role-Permission/types/type";
 
 import { TableProvider } from "@/lib/Elements/DsComponents/DsTableNew/TableProvider";
-import { TableColumn, TableRowData } from "@/lib/Elements/DsComponents/DsTableNew/types";
+import { TableColumn } from "@/lib/Elements/DsComponents/DsTableNew/types";
 import Table from "@/lib/Elements/DsComponents/DsTableNew/Table";
-
-import type { AssignmentFlags, EditableAppRow } from "./EditUserRoleTable";
-
 import styles from "./CheckBoxPopup.module.css";
-
-interface LocationRow extends TableRowData {
-  rowId: string;
-  organizationUnitId: string;
-  organizationUnitName: string;
-}
+import {
+  AssignmentFlags,
+  EditableAppRow,
+  LocationRow,
+} from "@/User-Role-Permission/types/edit-user/editUserRole.types";
+import {
+  createDraftFlagChangeHandler,
+  flagKey,
+  hasAssignmentFlagChanges,
+} from "@/User-Role-Permission/utils/edit-user/editUserRole.helpers";
 
 interface CheckBoxPopupProps {
   row: EditableAppRow | null;
@@ -36,51 +37,6 @@ interface CheckBoxPopupProps {
   onClose: () => void;
 }
 
-// Checkbox identity is RoleId + OrganizationUnitId.
-const flagKey = (roleId: number, organizationUnitId: string): string =>
-  `${roleId}:${organizationUnitId}`;
-
-const hasAssignmentFlagChanges = (
-  locations: LocationRow[],
-  roleId: number,
-  assignmentFlags: AssignmentFlags,
-  draftAssignmentFlags: AssignmentFlags
-): boolean =>
-  locations.some((location) => {
-    const key = flagKey(roleId, location.organizationUnitId);
-    const original = assignmentFlags[key] ?? {
-      isDefault: false,
-      isProfileVisible: false,
-    };
-    const draft = draftAssignmentFlags[key] ?? original;
-
-    return (
-      draft.isDefault !== original.isDefault ||
-      draft.isProfileVisible !== original.isProfileVisible
-    );
-  });
-
-const createDraftFlagChangeHandler = (
-  roleId: number,
-  setDraftAssignmentFlags: React.Dispatch<React.SetStateAction<AssignmentFlags>>
-) =>
-  (
-    organizationUnitId: string,
-    field: "isDefault" | "isProfileVisible",
-    value: boolean
-  ): void => {
-    const key = flagKey(roleId, organizationUnitId);
-
-    setDraftAssignmentFlags((previous) => ({
-      ...previous,
-      [key]: {
-        isDefault: previous[key]?.isDefault ?? false,
-        isProfileVisible: previous[key]?.isProfileVisible ?? false,
-        [field]: value,
-      },
-    }));
-  };
-
 const CheckBoxPopup = ({
   row,
   organizationUnits,
@@ -91,10 +47,6 @@ const CheckBoxPopup = ({
 }: CheckBoxPopupProps): React.ReactElement | null => {
   const [draftAssignmentFlags, setDraftAssignmentFlags] = useState<AssignmentFlags>({});
 
-  // --------------------------------------------------
-  // Open and close popup
-  // --------------------------------------------------
-
   useEffect(() => {
     if (!row) return;
 
@@ -104,10 +56,6 @@ const CheckBoxPopup = ({
       ClosePopup("EditUserRoleDetailsPopup");
     };
   }, [row]);
-
-  // --------------------------------------------------
-  // Build selected location rows
-  // --------------------------------------------------
 
   const locationRows = useMemo<LocationRow[]>(() => {
     if (!row || row.roleId === null) {
@@ -141,10 +89,6 @@ const CheckBoxPopup = ({
     }, []);
   }, [locations, organizationUnits, row]);
 
-  // --------------------------------------------------
-  // Initialize checkbox values for this RoleId
-  // --------------------------------------------------
-
   useEffect(() => {
     if (!row || row.roleId === null) {
       setDraftAssignmentFlags({});
@@ -169,16 +113,17 @@ const CheckBoxPopup = ({
     return null;
   }
 
-  const hasChanges = hasAssignmentFlagChanges(locationRows, row.roleId, assignmentFlags, draftAssignmentFlags);
+  const hasChanges = hasAssignmentFlagChanges(
+    locationRows,
+    row.roleId,
+    assignmentFlags,
+    draftAssignmentFlags
+  );
 
-  // --------------------------------------------------
-  // Change checkbox locally before Save
-  // --------------------------------------------------
-  const handleDraftCheckboxChange = createDraftFlagChangeHandler(row.roleId, setDraftAssignmentFlags);
-
-  // --------------------------------------------------
-  // Save changed checkbox values to parent
-  // --------------------------------------------------
+  const handleDraftCheckboxChange = createDraftFlagChangeHandler(
+    row.roleId,
+    setDraftAssignmentFlags
+  );
 
   const handleSave = () => {
     locationRows.forEach((location) => {
@@ -212,10 +157,6 @@ const CheckBoxPopup = ({
 
     onClose();
   };
-
-  // --------------------------------------------------
-  // Nested table columns
-  // --------------------------------------------------
 
   const columns: TableColumn[] = [
     {
@@ -327,4 +268,4 @@ const CheckBoxPopup = ({
   );
 };
 
-export default CheckBoxPopup;
+export default React.memo(CheckBoxPopup);

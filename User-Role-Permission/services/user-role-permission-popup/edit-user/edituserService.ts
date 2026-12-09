@@ -1,11 +1,7 @@
 
 import { BASE_URL } from "@/User-Role-Permission/constants/env";
-
-import {
-  UpdateUserRoleRequest,
-  UpdateUserRoleResponse,
-  UserRoleApiResponse,
-} from "@/User-Role-Permission/types/type";
+import { UpdateUserRoleRequest, UpdateUserRoleResponse } from "@/User-Role-Permission/types/edit-user/editUserRole.types";
+import { UserRoleApiResponse } from "@/User-Role-Permission/types/type";
 
 // GET existing role assignments for selected user
 export const getUserRoles = async (

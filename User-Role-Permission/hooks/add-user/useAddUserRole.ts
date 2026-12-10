@@ -148,9 +148,6 @@ export const useAddUserRole = (
   }, []);
 
 
-
-  /// fetch data 
-
   // FETCH ORGANIZATION UNITS
   const fetchOrganizationUnits = useCallback(async () => {
     if (organizationId === undefined) {

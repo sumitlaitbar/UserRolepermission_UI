@@ -1,22 +1,23 @@
 
 import { BASE_URL } from "@/User-Role-Permission/constants/env";
- interface SearchParamsProps {
+ interface GetSearchedUsers{
   searchTerm: string;
  }
-export const getUsers = async (filters:SearchParamsProps) => {
-  const params = new URLSearchParams();
+export const getUsers = async (filters:GetSearchedUsers) => {   
 
-  if (filters.searchTerm) {
-    params.append("searchTerm", filters.searchTerm);
-  }
-   
-  const url = `${BASE_URL}/api/users?${params.toString()}`;
+  const url = `${BASE_URL}/api/users`;
 
   const response = await fetch(url, {
-    method: "GET",
+    method: "POST",
     headers: {
+      "Content-Type": "application/json",
       Accept: "application/json",
     },
+    body: JSON.stringify({
+      searchTerm: filters.searchTerm,
+      pageNumber: 1,
+      pageSize: 300,
+    }),
   });
 
   if (!response.ok) {

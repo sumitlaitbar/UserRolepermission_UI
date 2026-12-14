@@ -1,6 +1,7 @@
 import { BASE_URL } from "@/User-Role-Permission/constants/env";
 import { RoleAppResponse } from "@/User-Role-Permission/types/type";
 
+
 export interface AppServiceApiResponse {
   appId: string | number;
   appName: string;
@@ -8,26 +9,33 @@ export interface AppServiceApiResponse {
 
 export const  getApps = async (
   organizationId: number | undefined,
-  roleIds: string[] = []
+  roleIds : string[] = []
 ): Promise<AppServiceApiResponse[]> => {
-    const queryParams = new URLSearchParams();
 
-     if(organizationId !== undefined)
-     {
-      queryParams.append("organizationId", String(organizationId));
-     }
+     if(organizationId === undefined) return[]
 
-    roleIds.forEach((roleId) => {
-      queryParams.append("roleIds", String(roleId));
-    });
+    const UniqueRoleIds = [
+      ...new Set(
+        roleIds
+           .flatMap((roleId)=>String(roleId).split(","))
+          .map((id)=>id.trim())
+          .filter(Boolean)
+      ),
+    ]
+    
+   if(UniqueRoleIds.length === 0) return [];
 
     const response = await fetch(
-      `${BASE_URL}/api/apps?${queryParams.toString()}`,
+      `${BASE_URL}/api/apps`,
       {
-        method: "GET",
+        method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
+        body:JSON.stringify({
+          organizationId:organizationId,
+          roleIds:UniqueRoleIds
+        })
       }
     );
 
@@ -43,6 +51,7 @@ export const getAppsByRoleIds = async (
   organizationId: number,
   roleIds: number[]
 ): Promise<RoleAppResponse[]> => {
+
   const uniqueRoleIds = [
     ...new Set(
       roleIds
@@ -55,22 +64,18 @@ export const getAppsByRoleIds = async (
     return [];
   }
 
-  const params = new URLSearchParams();
-
-  params.append("organizationId", String(organizationId));
-
-  uniqueRoleIds.forEach((roleId) => {
-    params.append("roleIds", String(roleId));
-  });
-
-  const url = `${BASE_URL}/api/Roles/Apps?${params.toString()}`;
+  const url = `${BASE_URL}/api/Roles/Apps`;
 
 
   const response = await fetch(url, {
-    method: "GET",
+    method: "POST",
     headers: {
       "Content-Type": "application/json",
     },
+    body: JSON.stringify({
+      organizationId: organizationId,
+      roleIds: uniqueRoleIds,
+    }),
   });
 
 

@@ -42,18 +42,16 @@ const Organization = () => {
   }, [setOrganizationOptions]);
 
   return (
-    <div className={styles.OrgdropdownContainer}>
-      <DsSingleSelect
-        id="Organization"
-        label="Select Organization"
-        placeholder="Select Organization"
-        isRequired={true}
-        isTypeSearchable={true}
-        options={organizationOptions}
-        selectedOption={selectedOrganization}
-        setSelectOption={setSelectedOrganization}
-      />
-    </div>
+    <DsSingleSelect
+      id="Organization"
+      label="Select Organization"
+      placeholder="Select Organization"
+      isRequired={true}
+      isTypeSearchable={true}
+      options={organizationOptions}
+      selectedOption={selectedOrganization}
+      setSelectOption={setSelectedOrganization}
+    />
   );
 };
 

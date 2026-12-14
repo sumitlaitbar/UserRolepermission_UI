@@ -9,19 +9,17 @@ export interface RoleApiResponse {
 export const getRoles = async (
   organizationId: number | undefined
 ): Promise<RoleApiResponse[]> => {
-    const params = new URLSearchParams();
 
-    if(organizationId!==undefined)
-    {
-     params.append("organizationId",String(organizationId));
-    }
+      if(organizationId===undefined)return[];
+
     const response = await fetch(
-      `${BASE_URL}/api/Roles?${params.toString()}`,
+      `${BASE_URL}/api/Roles`,
       {
-        method: "GET",
+        method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
+        body:JSON.stringify({organizationId})
       }
     );
 

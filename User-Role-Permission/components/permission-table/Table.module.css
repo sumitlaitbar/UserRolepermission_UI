@@ -1,34 +1,36 @@
-/* =========================================
-   MAIN TABLE WRAPPER
-========================================= */
-
 .tableComponent {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
   position: relative;
   z-index: 0;
-
-  margin-top: 0;
-  padding-top: 0;
-  margin-left: 15px;
-  margin-right: 16px;
-
   min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  margin-left: clamp(0.9375rem, 1vw, 2rem);
+  margin-right: clamp(1rem, 1vw, 2rem);
+  height: clamp(24rem, calc(100vh - 16rem), 60rem);
+  overflow: hidden;
+  max-height: 100%;
+  box-sizing: border-box;
   object-fit: contain;
 }
 
 .tableComponent :global(.table) {
+  flex: 1 1 0;
   position: relative;
   isolation: isolate;
-  max-height: calc(200vh - 290px);
-  max-height: max(200px, calc(100dvh - 230px));
+  min-width: 0;
+  min-height: 0;
+  max-height: 100%;
+  box-sizing: border-box;
   overflow-x: auto;
   overflow-y: auto;
   overscroll-behavior-y: contain;
   scroll-behavior: smooth;
 }
-
-/* =========================================
-   STICKY TABLE HEADER
-========================================= */
 
 /* Keep the sticky header opaque above virtualized rows. */
 .tableComponent :global(.table > .thead) {
@@ -49,12 +51,23 @@
 .tableComponent :global(.table > .thead .th) {
   position: relative;
   z-index: 11;
+  min-height: clamp(1.4rem, 2.6vw, 3.5rem) !important;
 }
 
 /* Keep table body below the header */
 .tableComponent :global(.table > .tbody) {
   position: relative;
   z-index: 0;
+  width: 100%;
+  min-width: 100%;
+  max-width: auto;
+  flex-shrink: 0;
+}
+
+.tableComponent :global(.table > .tbody .tr) {
+  width: 100%;
+  max-height: auto;
+  max-width: auto;
   flex-shrink: 0;
 }
 
@@ -63,8 +76,10 @@
 ========================================= */
 
 .userColumn {
-  flex: 0 0 450px;
-  width: 450px;
+  flex: 1 1 28.125rem;
+  width: 100%;
+  min-width: 28.125rem;
+  max-width: auto;
   margin-left: 0;
 }
 
@@ -76,9 +91,10 @@
 .userDetailsCard {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  min-width: 240px;
-  padding: 10px;
+  gap: clamp(0.5rem, 0.6vw, 1rem);
+  min-width: clamp(15rem, 15vw, 30rem);
+  max-width: calc(100vw - 2rem);
+  padding: clamp(0.625rem, 0.75vw, 1.25rem);
   color: var(--bodytext);
   white-space: normal;
 }
@@ -88,33 +104,22 @@
   font-size: var(--font-12);
 }
 
-.userDetailsRow {
-  display: flex;
-  gap: 4px;
-  overflow-wrap: anywhere;
-}
-
-.userDetailsLabel {
-  flex: 0 0 auto;
-  color: var(--grey-500);
-  font-size: var(--font-12);
-}
-
 /* =========================================
    ORGANIZATION UNIT COLUMN
 ========================================= */
 
 .organizationUnitColumn {
-  flex: 1 1 400px;
-  width: 400px;
-  min-width: 400px;
+  flex: 1 1 min(50rem, 42vw);
+  width: 100%;
+  min-width: 25rem;
+  max-width: auto;
   white-space: nowrap !important;
 }
 
 .organizationUnitSummary {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: clamp(0.5rem, 0.6vw, 1rem);
   width: 100%;
   min-width: 0;
   overflow: visible;
@@ -124,7 +129,7 @@
 .organizationUnitChip {
   display: inline-block;
   flex: 0 0 auto;
-  max-width: 180px;
+  max-width: clamp(11.25rem, 12vw, 24rem);
   min-width: 0;
   box-sizing: border-box;
   overflow: hidden;
@@ -141,15 +146,18 @@
 .moreUnitsWrapper {
   flex-shrink: 0;
   display: flex;
+  width: 100%;
+  min-width: 0;
+  max-width: auto;
   align-items: center;
 }
 
 .moreUnitsButton {
   flex: 0 0 auto;
-  padding: 5px 8px;
+  padding: clamp(0.3125rem, 0.4vw, 0.75rem) clamp(0.5rem, 0.6vw, 1rem);
   border: 0;
-  border-radius: 25px;
-  margin: 2px 0;
+  border-radius: 1.5625rem;
+  margin: clamp(0.125rem, 0.2vw, 0.25rem) 0;
   background: transparent;
   color: var(--primary);
   font-size: var(--font-12);
@@ -166,10 +174,10 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 4px;
-  max-height: 220px;
+  gap: clamp(0.25rem, 0.4vw, 0.5rem);
+  max-height: clamp(13.75rem, 20vh, 27.5rem);
   overflow-y: auto;
-  padding: 8px;
+  padding: clamp(0.5rem, 0.7vw, 1rem);
   background: transparent;
   text-align: left;
   white-space: normal;
@@ -179,7 +187,7 @@
   display: block;
   width: 100%;
   box-sizing: border-box;
-  padding: 6px 4px;
+  padding: clamp(0.375rem, 0.5vw, 0.75rem) clamp(0.25rem, 0.4vw, 0.5rem);
   border: none;
   border-radius: 0;
   background: transparent;
@@ -196,11 +204,12 @@
 ========================================= */
 
 .ActionColumn {
-  width: 160px;
-  min-width: 160px;
-  max-width: 160px;
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 10rem;
+  max-width: auto;
   margin-left: auto;
-  margin-right: 10px;
+  margin-right: 0.625rem;
   justify-content: center;
 }
 
@@ -210,8 +219,9 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  width: 16px;
-  height: 16px;
+  font-size: var(--font-14);
+  width: 1.25em;
+  height: 1.25em;
   padding: 0;
   border: 0;
   background: transparent;
@@ -219,8 +229,8 @@
 }
 
 .editIcon svg {
-  width: 16px;
-  height: 16px;
+  width: 100%;
+  height: 100%;
   flex-shrink: 0;
 }
 
@@ -234,14 +244,15 @@
 ========================================= */
 
 .paginationFooter {
-  position: fixed;
-  right: 0;
-  bottom: 0;
-  left: 3em;
+  position: relative;
   z-index: 3;
-  padding: 5px 10px;
+  flex: 0 0 auto;
+  margin-top: auto;
+  width: 100%;
+  box-sizing: border-box;
+  padding: clamp(0.3125rem, 0.4vw, 0.625rem) clamp(0.625rem, 0.75vw, 1.25rem);
   background: var(--snd-background);
-  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 -0.125rem 0.5rem rgba(0, 0, 0, 0.06);
 }
 
 .paginationFooter > div {
@@ -254,4 +265,24 @@
 
 .remainingContextMenu {
   z-index: 10000 !important;
+}
+
+@media (max-width: 64em) {
+  .userColumn {
+    flex-basis: 22rem;
+    width: auto;
+    min-width: 22rem;
+  }
+
+  .organizationUnitColumn {
+    flex-basis: 18rem;
+    width: auto;
+    min-width: 18rem;
+  }
+
+  .ActionColumn {
+    flex-basis: 5rem;
+    width: auto;
+    min-width: 5rem;
+  }
 }

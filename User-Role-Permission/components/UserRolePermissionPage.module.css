@@ -1,22 +1,46 @@
 :global(#app-title) {
-  font-size: 14px !important;
+  font-size: var(--font-14) !important;
 }
 
 :global(.UserRolePermissionUI),
 :global(.UserRolePermissionUI *) {
-  font-family: var(--font-open-sans), sans-serif !important;
+  font-family: var(--font-open-sans) !important;
+}
+
+:global(.UserRolePermissionUI) {
+  --ds-padding: clamp(0.5rem, 0.58vw, 1rem) !important;
+  --ds-min-width: clamp(5rem, 5.8vw, 10rem);
+  --ds-min-height: clamp(3rem, 3.2vw, 6rem);
+  --ds-border: clamp(0.1rem, 0.1vw, 0.2rem) solid;
+  --ds-border-radius: clamp(0.4rem, 0.46vw, 0.8rem);
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
 }
 
 :global(.UserRolePermissionUI > div:first-child) {
-  gap: 8px !important;
-  padding-bottom: 4px !important;
+  gap: 0.5rem !important;
+  padding-bottom: 0.25rem !important;
+}
+
+:global(.UserRolePermissionUI > div:nth-child(2)) {
+  flex: 1 1 0;
+  height: auto;
+  min-height: 0;
+}
+
+:global(.UserRolePermissionUI > div:nth-child(2) > div) {
+  min-height: 0;
 }
 
 .applicationMenu {
   display: flex;
   align-items: center;
-  gap: 25px;
-  width: 450px;
+  gap: clamp(1.5625rem, 1.3vw, 3rem);
+  width: clamp(28.125rem, 30vw, 75rem);
   max-width: 100%;
 }
 
@@ -26,71 +50,113 @@
 }
 
 .DropdownContainer {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
-  align-items: flex-start;
-  gap: 16px;
-
+  display: grid;
+  margin-top: 0.3em;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: flex-start !important;
+  gap: clamp(0.25rem, 0.35vw, 0.5rem);
   width: 100%;
-  padding: 10px 15px 20px;
+  padding: clamp(0.625rem, 0.35vw, 1.25rem) clamp(0.9375rem, 0.9vw, 1.875rem);
+  padding-bottom: clamp(0.355rem, 0.1vw, 0.6rem);
+  padding-left: clamp(0.1rem, 0.5vw, 2rem);
   box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+.maintable {
+  margin-top: clamp(-0.75rem, -0.5vw, 0rem);
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.tableArea {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
 }
 
 .filterField {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 278px);
-  align-items: start;
-  height: 64px;
-  gap: 8px;
-  flex: 0 1 auto;
-  width: max-content;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start !important;
+  flex: 1 1 auto !important;
+  min-width: 2.9em;
+  flex-shrink: 1;
+  height: max(5rem, 5.35em);
+  min-height: 0;
+  gap: clamp(0.5rem, 0.6vw, 1rem);
+  width: auto;
   max-width: 100%;
-  min-width: 0;
-  padding-left: 8px;
+
+  padding-left: clamp(0.5rem, 0.6vw, 1rem);
   box-sizing: border-box;
 }
 
+.DropdownContainer > .filterField:nth-child(2) {
+  justify-content: center;
+  padding-left: 0;
+}
+
 .filterField > :last-child {
+  flex: 0 1 clamp(17.375rem, 23vw, 32rem);
+  width: clamp(17.375rem, 23vw, 32rem);
+  max-width: 100%;
+  min-width: 0;
+}
+
+.filterField > :last-child :global([class*="selectedcontaineradd"]) {
+  box-sizing: border-box;
   width: 100%;
+  max-width: 100%;
   min-width: 0;
 }
 
 .filterLabel {
   display: flex;
-  align-items: center;
-  min-height: 31.5px;
+  transform: translateY(0.4em);
+  align-items: center !important;
   color: var(--grey-800);
-  font-size: var(--font-14);
+  font-size: var(--font-16);
   font-weight: 500;
+}
+
+.DropdownContainer > .filterField:first-child .filterLabel {
+  transform: translateY(0.175em);
 }
 
 .DropdownContainer > :nth-child(1) :global(fieldset),
 .DropdownContainer > :nth-child(2) :global(fieldset),
 .DropdownContainer > :nth-child(3) :global(fieldset) {
   box-sizing: border-box;
-  height: 31.5px !important;
-  min-height: 31.5px !important;
-  max-height: 31.5px !important;
+  height: auto !important;
+}
+
+.DropdownContainer > :nth-child(2) :global(fieldset),
+.DropdownContainer > :nth-child(3) :global(fieldset) {
+  transform: translateY(0.2em);
 }
 
 /* New button */
 .NewButton {
   box-sizing: border-box !important;
-  flex: 0 0 68px !important;
-  width: 68px !important;
-  min-width: 68px !important;
-  max-width: 68px !important;
-  height: 25px !important;
-  min-height: 28px !important;
-  max-height: 28px !important;
+  flex: 0 0 clamp(4.25rem, 5vw, 8.5rem) !important;
+  width: clamp(4.25rem, 5vw, 8.5rem) !important;
+  min-width: 4.25rem !important;
+  max-width: 8.5rem !important;
+  height: clamp(1.75rem, 2vw, 3.5rem) !important;
+  min-height: 1.75rem !important;
+  max-height: 3.5rem !important;
   margin: 0 !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 4px !important;
-  padding: 0 6px !important;
-  font-size: 13px !important;
+  gap: clamp(0.25rem, 0.35vw, 0.75rem) !important;
+  padding: 0 clamp(0.375rem, 0.44vw, 0.75rem) !important;
+  font-size: clamp(0.8125rem, 0.95vw, 1.375rem) !important;
   white-space: nowrap;
 }
 
@@ -106,8 +172,8 @@
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  width: 12px !important;
-  height: 12px !important;
+  width: clamp(0.75rem, 0.9vw, 1.5rem) !important;
+  height: clamp(0.75rem, 0.9vw, 1.5rem) !important;
 }
 
 :global(#OrganizationOptions.contextsHolders),
@@ -121,7 +187,17 @@
   z-index: 10001;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 64rem) {
+  .DropdownContainer {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filterField {
+    height: auto;
+  }
+}
+
+@media (max-width: 40rem) {
   .applicationMenu {
     width: 100%;
   }
@@ -131,13 +207,32 @@
   }
 
   .DropdownContainer {
-    flex-direction: column;
-    gap: 12px;
-    padding: 10px 8px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(0.75rem, 1vw, 1.25rem);
+    padding: 0.625rem 0.5rem 1.25rem;
   }
 
   .filterField {
+    flex-direction: column;
     width: 100%;
-    flex-basis: auto;
+    height: auto;
+    padding-left: 0;
+  }
+
+  .DropdownContainer > .filterField:first-child .filterLabel {
+    transform: none;
+  }
+
+  .DropdownContainer > .filterField:first-child {
+    align-items: stretch !important;
+  }
+
+  .DropdownContainer > .filterField:first-child .filterLabel {
+    align-self: flex-start;
+  }
+
+  .filterField > :last-child {
+    flex: 1 1 auto;
+    width: 100%;
   }
 }

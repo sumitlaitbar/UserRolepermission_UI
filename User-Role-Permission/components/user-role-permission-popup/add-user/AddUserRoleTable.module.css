@@ -20,7 +20,7 @@
 .locationSelect :global([class*="selectContainer"]) {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: clamp(0.5rem, 0.6vw, 1rem);
 }
 
 :global(#AddUserPopup) .locationSelect :global([class*="selectContainer"]) > :global(fieldset) {
@@ -31,16 +31,16 @@
 
 .locationSelect :global([class*="selectedcontaineradd"]) {
   box-sizing: border-box;
-  width: 64px;
-  min-width: 64px;
-  max-width: 64px;
+  width: clamp(4rem, 4.4vw, 8rem);
+  min-width: clamp(4rem, 4.4vw, 8rem);
+  max-width: clamp(4rem, 4.4vw, 8rem);
   margin: 0;
-  flex: 0 0 64px;
+  flex: 0 0 clamp(4rem, 4.4vw, 8rem);
 }
 
 .assignmentTable :global(.table) {
   width: 100%;
-  max-height: min(60vh, 600px);
+  max-height: min(60vh, 60rem);
 }
 
 .assignmentTable :global(.thead),
@@ -55,20 +55,20 @@
   min-width: 100% !important;
   align-self: stretch;
   overflow: hidden;
-  border-radius: 8px 8px 0 0;
+  border-radius: 0.5rem 0.5rem 0 0;
   flex: 0 0 auto;
 }
 
 .assignmentTable :global(.headerRow) {
   box-sizing: border-box;
   min-width: 100% !important;
-  min-height: 44px;
+  min-height: clamp(2.75rem, 2.6vw, 5.5rem);
   align-items: center;
   flex-shrink: 0;
 }
 
 .assignmentTable :global(.tr) {
-  column-gap: px;
+  column-gap: clamp(1.125rem, 1.2vw, 2rem);
 }
 
 .assignmentTable :global(.tbody > div) {
@@ -81,7 +81,7 @@
   right: 0;
   bottom: 0;
   left: 0;
-  height: 1px;
+  height: 0.0625rem;
   background: #ececec;
   content: "";
   pointer-events: none;
@@ -89,7 +89,11 @@
 
 .assignmentTable :global(.tbody .tr) {
   width: 100%;
-  min-height: 60px;
+  min-width: 100%;
+  max-width: none;
+  height: auto;
+  min-height: max(3.75rem, 4vw);
+  max-height: none;
   align-items: flex-start;
   flex-wrap: nowrap;
 }
@@ -105,23 +109,24 @@
 }
 
 .assignmentTable :global(.th) {
-  height: 44px;
-  min-height: 44px;
-  padding: 8px 18px;
+  height: clamp(2.75rem, 2.6vw, 5.5rem);
+  min-height: clamp(2.75rem, 2.6vw, 5.5rem);
+  padding: clamp(0.5rem, 0.75vw, 1.25rem) clamp(1.125rem, 1vw, 2rem);
   align-items: center;
 }
 
 .assignmentTable :global(.th).locationColumn {
-  padding-left: 33px;
+  padding-left: 2.0625rem;
 }
 
 .assignmentTable :global(.td) {
   overflow: visible;
-  padding: 10px 10px 10px 15px;
+  padding: clamp(0.625rem, 0.75vw, 1.25rem) clamp(0.625rem, 0.75vw, 1.25rem)
+    clamp(0.625rem, 0.75vw, 1.25rem) clamp(0.9375rem, 1vw, 1.75rem);
 }
 
 .assignmentTable :global(.td).locationColumn {
-  padding-left: 30px;
+  padding-left: 1.875rem;
 }
 .appColumn {
   flex: 0 0 34%;
@@ -148,7 +153,7 @@
 
 .locationColumn > .locationSelectCell {
   box-sizing: border-box;
-  padding-left: 2px;
+  padding-left: 0.125rem;
 }
 .actionColumn {
   flex: 0 0 17%;
@@ -159,8 +164,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 16px;
-  width: 100%;
+  margin-top: 0.2rem;
+  gap: clamp(0.9375rem, 1.5vw, 1.75rem);
 }
 
 .addIcon,
@@ -169,16 +174,19 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 5px;
+  padding: clamp(0.3125rem, 0.2vw, 0.75rem);
   border: none;
   background: transparent;
   cursor: pointer;
+  flex-shrink: 0;
 }
 
+.removeIcon :global(svg),
 .addIcon :global(svg),
-.removeIcon :global(svg) {
-  width: 14px;
-  height: 14px;
+.editIcon :global(svg) {
+  flex-shrink: 0;
+  width: clamp(1.1rem, 1.5vw, 1.9rem);
+  height: clamp(1.1rem, 1.5vw, 1.9rem);
 }
 
 .addIcon:disabled,
@@ -190,11 +198,6 @@
 .addIcon:not(:disabled):hover,
 .removeIcon:not(:disabled):hover {
   opacity: 0.7;
-}
-
-.editIcon :global(svg) {
-  width: 14px;
-  height: 14px;
 }
 
 .editIcon:disabled {

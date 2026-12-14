@@ -130,7 +130,10 @@ const useUserData = () => {
         setIsLoading(true);
 
         if (searchedUsers && searchedUsers.trim() !== "") {
-          const response = await getUsers({ searchTerm: searchedUsers.trim() });
+          const response = await getUsers({
+            searchTerm: searchedUsers.trim(),
+          });
+
           if (isMounted) {
             setUsers(response.items ?? []);
             setTotalCount(response.totalCount ?? 0);

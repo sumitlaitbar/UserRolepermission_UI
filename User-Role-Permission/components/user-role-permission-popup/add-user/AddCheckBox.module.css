@@ -3,12 +3,12 @@
 }
 
 .checkboxDetailPopup {
-  width: min(500px, 50vw);
-  min-width: min(500px, 50vw);
-  max-width: min(500px, 50vw);
-  height: 60vh;
+  width: min(38rem, calc(100vw - 2rem));
+  min-width: min(38rem, calc(100vw - 2rem));
+  max-width: calc(100vw - 2rem);
+  height: min(60vh, 40rem);
   min-height: 0;
-  max-height: 60vh !important;
+  max-height: min(60vh, 40rem) !important;
 }
 
 .checkboxDetailPopup > :global(div:last-child) {
@@ -22,7 +22,7 @@
 .checkboxPopup {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: clamp(0.5rem, 1vw, 0.75rem);
   flex: 1;
   width: 100%;
   min-width: 0;
@@ -30,7 +30,7 @@
   min-height: 0;
   box-sizing: border-box;
   overflow: hidden;
-  padding: 5px 20px 0;
+  padding: clamp(0.25rem, 0.5vw, 0.5rem) clamp(0.75rem, 1.5vw, 1.25rem) 0;
 }
 
 .checkboxTable {
@@ -68,14 +68,14 @@
 .checkboxTable :global(.th) {
   background: #e9e9e9;
   align-items: center;
-  padding: 10px 16px;
+  padding: clamp(0.5rem, 0.75vw, 0.75rem) clamp(0.625rem, 1vw, 1rem);
 }
 
 .checkboxTable :global(.td) {
-  height: 54px;
-  min-height: 54px;
+  height: clamp(3rem, 4vw, 4rem);
+  min-height: clamp(3rem, 4vw, 4rem);
   align-items: center;
-  padding: 10px 16px;
+  padding: clamp(0.5rem, 0.75vw, 0.75rem) clamp(0.625rem, 1vw, 1rem);
 }
 
 .checkboxTable :global(.tr) {

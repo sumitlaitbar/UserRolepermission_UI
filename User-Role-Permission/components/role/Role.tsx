@@ -52,18 +52,16 @@ const Role: React.FC<RoleProps> = ({ organizationId }) => {
   }, [organizationId, setRoleOptions, setSelectedRoles]);
 
   return (
-    <div className={styles.RoleDropdownContainer}>
-      <DsMultiSelect
-        id="Role"
-        label="Roles"
-        placeholder="Select Roles"
-        options={roleOptions ?? []}
-        selectedOptions={selectedRoles ?? []}
-        setSelectOptions={setSelectedRoles}
-        isTypeSearchable={true}
-        isOptionMultiLine={true}
-      />
-    </div>
+    <DsMultiSelect
+      id="Role"
+      label="Roles"
+      placeholder="Select Roles"
+      options={roleOptions ?? []}
+      selectedOptions={selectedRoles ?? []}
+      setSelectOptions={setSelectedRoles}
+      isTypeSearchable={true}
+      isOptionMultiLine={true}
+    />
   );
 };
 

@@ -54,18 +54,16 @@ const Apps: React.FC<AppsProps> = ({ organizationId, roleIds = [] }) => {
   }, [organizationId, roleIds, setAppOptions, setSelectedApps]);
 
   return (
-    <div className={style.AppDropdownContainer}>
-      <DsMultiSelect
-        id="Apps"
-        label="Select Apps"
-        placeholder="Select Apps"
-        options={appOptions ?? []}
-        selectedOptions={selectedApps ?? []}
-        setSelectOptions={setSelectedApps}
-        isTypeSearchable={true}
-        isOptionMultiLine={true}
-      />
-    </div>
+    <DsMultiSelect
+      id="Apps"
+      label="Select Apps"
+      placeholder="Select Apps"
+      options={appOptions ?? []}
+      selectedOptions={selectedApps ?? []}
+      setSelectOptions={setSelectedApps}
+      isTypeSearchable={true}
+      isOptionMultiLine={true}
+    />
   );
 };
 

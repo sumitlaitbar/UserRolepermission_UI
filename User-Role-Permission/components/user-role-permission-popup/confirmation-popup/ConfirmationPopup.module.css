@@ -1,0 +1,17 @@
+.container {
+  display: flex;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  margin-left: 0.7em;
+  margin-top: -0.2em;
+  margin-right: 1em;
+}
+.btnContainer {
+  padding-top: 1em;
+  display: flex;
+  gap: 0.8em;
+  flex-direction: row;
+  justify-content: flex-end;
+  margin-bottom: 0.6em;
+  margin-right: 0.6em;
+}

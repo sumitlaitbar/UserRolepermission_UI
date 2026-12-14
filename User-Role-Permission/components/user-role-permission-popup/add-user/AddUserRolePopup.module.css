@@ -9,43 +9,55 @@
   height: 100%;
   min-width: 0;
   min-height: 0;
+  max-width: auto;
+  max-height: auto;
   overflow: hidden;
   box-sizing: border-box;
-  padding: 10px 50px;
+  padding: clamp(0.625rem, 0.75vw, 1.25rem) clamp(3.125rem, 3.65vw, 8rem);
 }
-
-/* =========================================
-   USER AND ROLE ROW
-========================================= */
 
 .addFieldSingleSelecteRow {
   display: grid;
-  grid-template-columns: repeat(2, max-content);
-  justify-content: center;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  justify-content: flex-start !important;
+  align-items: flex-start !important;
+
+  width: 100%;
   position: sticky;
-  gap: 40px;
+  gap: clamp(1rem, 3vw, 2.5rem);
   z-index: 100;
   width: 100%;
-
+  min-width: 0;
+  max-width: auto;
+  min-height: 0;
+  max-height: auto;
   flex-shrink: 0;
 }
 
 .addSingleSelectField {
   display: grid;
-  grid-template-columns: max-content minmax(0, 380px);
-  align-items: start;
-  gap: 8px;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: 0em;
+  min-width: 0;
+}
+
+.addSingleSelectField > :last-child {
+  width: 100%;
+  max-width: clamp(30rem, 40vw, 45rem);
   min-width: 0;
 }
 
 .addSingleSelectLabel {
   display: flex;
   align-items: center;
-  min-height: 32px;
+  align-self: center !important;
+  min-height: clamp(2rem, 2vw, 4rem);
+  line-height: 1;
   color: var(--grey-800);
-  font-size: var(--font-14);
+  font-size: var(--font-16);
   font-weight: 500;
-  white-space: nowrap;
 }
 
 /* =========================================
@@ -53,30 +65,19 @@
 ========================================= */
 
 .addcontainerlabel {
-  margin-top: 20px;
+  margin-top: 1.6rem;
   color: var(--grey-800);
   font-weight: 500;
   font-size: var(--font-12);
   flex-shrink: 0;
 }
 
-/* =========================================
-   MULTI SELECT CONTAINER
-========================================= */
-
-.addFieldContainer {
-  width: 100%;
-  min-width: 0;
-  align-self: start;
-}
-
 /* Keep dropdown field height consistent */
 :global(#AddUserPopup) fieldset {
   width: 100% !important;
   min-width: 0 !important;
-  height: 32px !important;
-  min-height: 32px !important;
-  max-height: 32px !important;
+  min-height: 2rem !important;
+  max-height: 4rem !important;
   box-sizing: border-box;
 }
 
@@ -86,118 +87,15 @@
 
 .assignmentSection {
   flex: 1;
-  border: 1px solid var(--primary);
-  border-radius: 8px;
+  border: 0.0625rem solid var(--primary);
+  border-radius: 0.5rem;
   box-sizing: border-box;
   min-height: 0;
-  margin-top: 10px;
+  margin-top: clamp(0.625rem, 1vw, 1.25rem);
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 20px;
-  scrollbar-gutter: stable;
+  padding: clamp(1rem, 1.5vw, 2rem);
   width: 100%;
-}
-
-/* =========================================
-   ASSIGNMENT ROW
-========================================= */
-
-.addFieldMultiSelectRow {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
-  align-items: start;
-  gap: 24px;
-  width: 100%;
-  margin-bottom: 20px;
-  box-sizing: border-box;
-}
-
-.addFieldMultiSelectRow:last-child {
-  margin-bottom: 0;
-}
-
-/* =========================================
-   ADD / REMOVE ACTION BUTTONS
-========================================= */
-.assignmentActions {
-  display: flex;
-  grid-column: 3;
-  grid-row: 1;
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding-top: 3px;
-  box-sizing: border-box;
-  flex-shrink: 0;
-}
-
-/* Common button styling */
-.addIcon,
-.removeIcon {
-  box-sizing: border-box;
-  width: 24px;
-  height: 24px;
-  min-width: 24px;
-  min-height: 24px;
-  border: 1px solid var(--primary);
-  border-radius: 50%;
-  background: transparent;
-  color: var(--primary);
-  font-size: 20px;
-  font-weight: 600;
-  cursor: pointer;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  padding: 0;
-  flex-shrink: 0;
-  transition:
-    background-color 0.2s ease,
-    color 0.2s ease,
-    border-color 0.2s ease;
-}
-
-/* Hover and focus */
-.addIcon:not(:disabled):hover,
-.addIcon:not(:disabled):focus-visible,
-.removeIcon:not(:disabled):hover,
-.removeIcon:not(:disabled):focus-visible {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: var(--text-white);
-}
-/* Icon sizing */
-.addIcon :global(div),
-.removeIcon :global(div) {
-  width: 12px;
-  height: 12px;
-  flex: 0 0 14px !important;
-}
-
-.addIcon :global(svg),
-.removeIcon :global(svg) {
-  width: 13px;
-  height: 13px;
-}
-
-/* Icon hover color */
-.addIcon:not(:disabled):hover :global(path),
-.addIcon:not(:disabled):focus-visible :global(path),
-.removeIcon:not(:disabled):hover :global(path),
-.removeIcon:not(:disabled):focus-visible :global(path) {
-  fill: var(--text-white) !important;
-}
-/* Disabled button */
-.addIcon:disabled,
-.removeIcon:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-  background: transparent;
-  border-color: var(--primary);
-  color: var(--primary);
 }
 
 /* =========================================
@@ -210,9 +108,9 @@
   align-items: center;
   width: 100%;
   margin-top: auto;
-  padding-top: 20px;
-  padding-bottom: 10px;
-  border-top: 1px solid #e5e7eb;
+  padding-top: 1.25rem;
+  padding-bottom: 0.625rem;
+  border-top: 0.0625rem solid #e5e7eb;
   box-sizing: border-box;
   position: sticky;
   z-index: 100;
@@ -236,10 +134,10 @@
 
 :global(#AddUserOptions) [tabindex="1"] [class*="secondaryLabel"] {
   width: 100%;
-  margin-top: 1px;
+  margin-top: 0.0625rem;
   color: var(--grey-600);
-  font-size: 10px !important;
-  line-height: 12px;
+  font-size: 0.625rem !important;
+  line-height: 1.2;
   opacity: 1;
 }
 
@@ -247,41 +145,27 @@
    TABLET AND MOBILE RESPONSIVENESS
 ========================================= */
 
-@media (max-width: 640px) {
+@media (max-width: 40rem) {
   .addPopupContainer {
     overflow: hidden;
-    padding: 20px 16px;
+    padding: 1.25rem 1rem;
   }
 
   .addFieldSingleSelecteRow {
     grid-template-columns: minmax(0, 1fr);
-    gap: 15px;
-  }
-
-  .addFieldMultiSelectRow {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 18px;
+    gap: 0.9375rem;
   }
 
   .assignmentSection {
-    margin-top: 20px;
-    padding: 16px;
-  }
-
-  .assignmentActions {
-    grid-column: 1;
-    grid-row: auto;
-    justify-content: flex-end;
-
-    /* Remove desktop alignment offset */
-    padding-top: 0;
+    margin-top: 1.25rem;
+    padding: 1rem;
   }
 }
 
-@media (min-width: 641px) and (max-width: 1100px) {
+@media (min-width: 40.0625rem) and (max-width: 68.75rem) {
   .addFieldSingleSelecteRow {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px;
+    gap: 1.5rem;
   }
 
   .addSingleSelectField {

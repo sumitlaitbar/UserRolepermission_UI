@@ -6,7 +6,7 @@ import type {
   LocationFlags,
   UserCache,
 } from "@/User-Role-Permission/types/add-user/addUserRole.types";
-import { useCallback, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { getOrganizationUnit } from "@/User-Role-Permission/services/permission-table/OrganizationUnitService";
 import { getAllusers } from "@/User-Role-Permission/services/permission-table/UserDataService";
 import { POPUP_ID, SEARCH_DEBOUNCE, SEARCH_MIN_LENGTH, USER_PAGE_SIZE } from "@/User-Role-Permission/constants/addUserConstant";
@@ -17,6 +17,7 @@ import { showToaster } from "@/lib/Elements/DsComponents/DsToaster/NewToaster";
 import { addUserRoles } from "@/User-Role-Permission/services/user-role-permission-popup/add-user/addUserService";
 import { USER_ROLE_PERMISSION_TOASTER_ID } from "@/User-Role-Permission/constants/toaster";
 import { RoleAppResponse } from "@/User-Role-Permission/types/type";
+import { getUsers } from "@/User-Role-Permission/services/search-by-user/searchUserService";
 
 export const useAddUserRole = (
   organizationId: number | undefined,
@@ -35,7 +36,8 @@ export const useAddUserRole = (
      
        const [addRoleOptions, setAddRoleOptions] = useState<DsSelectOption[]>([]);
        const [addSelectedRole, setAddSelectedRole] = useState<DsSelectOption | undefined>();
-     
+       const[isDirty,setIsDirty]=useState(false);
+       const[isSaved,setIsSaved]=useState(false);
        // App options must be an array because they are dropdown options.
        const [addAppOptions, setAddAppOptions] = useState<DsSelectOption[]>([]);
        const [assignmentRows, setAssignmentRows] = useState<AssignmentRow[]>([
@@ -77,10 +79,10 @@ export const useAddUserRole = (
                    : row
                )
              );
+             setIsDirty(true)
            },
            [editingRowId]
-         );
-       
+          );
          // CLOSE CHECKBOX POPUP
     const handleCheckboxClose = useCallback(() => {
            setEditingRowId(null);
@@ -106,6 +108,8 @@ export const useAddUserRole = (
       // Insert the new row immediately after the clicked row.
       return [...rows.slice(0, currentIndex + 1), newRow, ...rows.slice(currentIndex + 1)];
     });
+
+    setIsDirty(true)
   }, []);
 
   // REMOVE ASSIGNMENT ROW
@@ -117,6 +121,8 @@ export const useAddUserRole = (
 
       return rows.filter((row) => row.id !== rowId);
     });
+
+    setIsDirty(true)
   }, []);
 
   // UPDATE SELECTED APP FOR A ROW
@@ -131,6 +137,7 @@ export const useAddUserRole = (
           : row
       )
     );
+    setIsDirty(true)
   }, []);
 
   // UPDATE SELECTED ORGANIZATION UNITS FOR A ROW
@@ -145,6 +152,7 @@ export const useAddUserRole = (
           : row
       )
     );
+    setIsDirty(true)
   }, []);
 
 
@@ -205,6 +213,8 @@ export const useAddUserRole = (
         status: "ACTV",
       });
 
+        console.log("users",response)
+
       const options = mapUsersToOptions(response.items ?? []);
 
       usersCache.current = {
@@ -241,7 +251,7 @@ export const useAddUserRole = (
     searchTimer.current = setTimeout(async () => {
       try {
         // No organizationId is sent.
-        const response = await getAllusers({
+        const response = await getUsers({
           searchTerm,
         });
 
@@ -252,10 +262,10 @@ export const useAddUserRole = (
 
         const userOptions = mapUsersToOptions(response.items ?? []);
         setAddUserOptions(userOptions);
-      } catch (error) {
+      } catch{
         if (currentRequestId === searchRequestId.current) {
                 setAddSelectedUser(undefined);
-                return
+                return;
         }   
       }
     }, SEARCH_DEBOUNCE);
@@ -276,7 +286,7 @@ export const useAddUserRole = (
     );
 
     setRoleApps([]);
-
+    setIsDirty(true)
     if (!selectedRole || organizationId===undefined) {
       return;
     }
@@ -369,13 +379,13 @@ export const useAddUserRole = (
     }
 
     searchRequestId.current += 1;
-
+    setIsDirty(false)
     // Reset User dropdown component.
     setUserSelectKey((previous) => previous + 1);
-
-    onClose();
+     onClose();
   }, [onClose]);
 
+  
     // SUBMIT USER ROLE ASSIGNMENTS
   const handleSubmit = useCallback(async () => {
     if (!addSelectedUser || !addSelectedRole) {
@@ -450,8 +460,9 @@ export const useAddUserRole = (
       searchRequestId.current += 1;
 
       await onRefresh();
-
+      setIsDirty(false)
       handlePopupClose();
+
     } catch (error) {
       showToaster(USER_ROLE_PERMISSION_TOASTER_ID, {
         message: error instanceof Error ? error.message : "Failed to create user assignment",
@@ -462,8 +473,49 @@ export const useAddUserRole = (
       return;
     } finally {
       setIsSaving(false);
+  
     }
   }, [addSelectedUser, addSelectedRole, assignmentRows, roleApps, onRefresh, handlePopupClose]);
+
+    useEffect(() => {
+      if (!isDirty) return;
+    
+      // Handles browser refresh and tab close.
+      const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+        event.preventDefault();
+        event.returnValue = "";
+      };
+    
+      // Handles browser Back button.
+      const handleBackClick = (event: PopStateEvent) => {
+        event.preventDefault();
+        window.history.back();
+      }
+      window.addEventListener("beforeunload", handleBeforeUnload);
+      window.addEventListener("popstate", handleBackClick);
+    
+      return () => {
+        window.removeEventListener("beforeunload", handleBeforeUnload);
+        window.removeEventListener("popstate", handleBackClick);
+      };
+    }, [isDirty]);
+
+    const handleRequestClose = useCallback(()=>{
+        if(isDirty){
+          setIsSaved(true)
+          return;
+        }
+        handlePopupClose();
+    },[isDirty,setIsSaved])
+    
+    const handleCancel =useCallback(()=>{
+      setIsSaved(false)
+    },[])
+
+    const handleConfirmLeave = useCallback(()=>{
+      setIsSaved(false);
+      handlePopupClose()
+    },[handlePopupClose])
 
    return {
     // state
@@ -495,10 +547,12 @@ export const useAddUserRole = (
 
     isSaving,
     setIsSaving,
+    isDirty,
     userSelectKey,
     setUserSelectKey,
     editingRowId,
     setEditingRowId,
+    isSaved,
 
 
     // handler 
@@ -510,6 +564,10 @@ export const useAddUserRole = (
     removeAssignmentRow,
     handleAppChange,
     handleUnitsChange,
+
+    handleRequestClose,
+    handleCancel,
+    handleConfirmLeave,
 
     // fetcher
     fetchOrganizationUnits,

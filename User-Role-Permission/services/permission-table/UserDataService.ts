@@ -1,73 +1,36 @@
 
   import { BASE_URL } from "@/User-Role-Permission/constants/env";
 
-  interface GetAllUsersParams {
+  interface GetAllUsers {
     organizationId?: string | number;
     roleIds?: (string | number)[];
     appIds?: (string | number)[];
-    searchTerm?: string;
     status?: string;
     pageNumber?: number;
     pageSize?: number;
+  
   }
 
   export const getAllusers = async (
-    filters: GetAllUsersParams = {}
+    filters: GetAllUsers = {}
   ) => {
       const PAGE_SIZE_DEFAULT = 100;
-      
-      const queryParams = new URLSearchParams();
-
-      // Organization filter
-      if (
-        filters.organizationId !== undefined &&
-        filters.organizationId !== null
-      ) {
-        queryParams.append(
-          "organizationId",
-          String(filters.organizationId)
-        );
-      }
-
-      // Role filters
-      if (filters.roleIds?.length) {  
-        filters.roleIds.forEach((roleId) => {
-          queryParams.append("roleIds", String(roleId));
-        })
-      }
-
-        // App filters
-        if(filters.appIds?.length) {
-          filters.appIds.forEach((appId) => {
-            queryParams.append("appIds", String(appId));
-          });
-        }
-    
-      // Search filter
-      if (filters.searchTerm) {
-        queryParams.append("searchTerm", filters.searchTerm);
-      }
-      // Status filter
-      if (filters.status) {
-        queryParams.append("status", filters.status);
-      }
-
-      // Pagination
-      queryParams.append(
-        "pageNumber",
-        String(filters.pageNumber ?? 1)
-      );
-
-      queryParams.append(
-        "pageSize",
-        String(filters.pageSize ?? PAGE_SIZE_DEFAULT)
-      );
-    
-  
-      const url = `${BASE_URL}/api/users?${queryParams.toString()}`;
+        
+      const url = `${BASE_URL}/api/users`;
 
       const response = await fetch(url, {
-        method: "GET",
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          organizationId: filters.organizationId,
+          roleIds: filters.roleIds,
+          appIds: filters.appIds,
+          status: filters.status,
+          pageNumber: filters.pageNumber ?? 1,
+          pageSize: filters.pageSize ?? PAGE_SIZE_DEFAULT,
+        }),
       });
 
       if (!response.ok) {

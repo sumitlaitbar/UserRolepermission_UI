@@ -95,7 +95,7 @@ const useUserData = () => {
 
         if (!isMounted) return;
 
-        setOrganizationUnits(units);
+        setOrganizationUnits(units ?? []);
         setUnitsOrganizationId(organizationId);
       } catch {
         if (isMounted) {

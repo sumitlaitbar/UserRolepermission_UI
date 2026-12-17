@@ -2,6 +2,7 @@
 import { BASE_URL } from "@/User-Role-Permission/constants/env";
  interface GetSearchedUsers{
   searchTerm: string;
+
  }
 export const getUsers = async (filters:GetSearchedUsers) => {   
 
@@ -15,6 +16,7 @@ export const getUsers = async (filters:GetSearchedUsers) => {
     },
     body: JSON.stringify({
       searchTerm: filters.searchTerm,
+      status:"ACTV",
       pageNumber: 1,
       pageSize: 300,
     }),
@@ -26,5 +28,5 @@ export const getUsers = async (filters:GetSearchedUsers) => {
 
   const result = await response.json();
 
-  return result;
+  return result ?? [];
 };

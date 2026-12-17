@@ -3,12 +3,12 @@
 }
 
 .checkboxDetailPopup {
-  width: min(38rem, calc(100vw - 2rem));
-  min-width: min(38rem, calc(100vw - 2rem));
+  width: min(45vw, 55rem);
+  min-width: min(30rem, calc(100vw - 2rem));
   max-width: calc(100vw - 2rem);
-  height: min(60vh, 40rem);
+  height: min(60vh, 30rem);
   min-height: 0;
-  max-height: min(60vh, 40rem) !important;
+  max-height: min(75vh, 56rem) !important;
 }
 
 .checkboxDetailPopup > :global(div:last-child) {
@@ -22,7 +22,7 @@
 .checkboxPopup {
   display: flex;
   flex-direction: column;
-  gap: clamp(0.5rem, 1vw, 0.75rem);
+  gap: clamp(0.5rem, 2vw, 0.85rem);
   flex: 1;
   width: 100%;
   min-width: 0;
@@ -90,7 +90,7 @@
 }
 
 .checkboxColumn {
-  flex: 0 0 29.25%;
+  flex: 0 0 27.25%;
   justify-content: flex-start;
 }
 
@@ -101,7 +101,7 @@
   bottom: 0;
   z-index: 1;
   justify-content: flex-end;
-  padding-top: 8px;
-  margin-bottom: 12px;
+  padding-top: 0.6em;
+  margin-bottom: 1em;
   background: var(--background);
 }

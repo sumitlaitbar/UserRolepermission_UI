@@ -176,6 +176,26 @@
   height: clamp(0.75rem, 0.9vw, 1.5rem) !important;
 }
 
+.copyButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.2em;
+  height: 1.2em;
+  width: clamp(1.1em, 1.3vw, 1.8rem) !important;
+  height: clamp(1.1em, 1.3vw, 1.8rem) !important;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.copyButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
 :global(#OrganizationOptions.contextsHolders),
 :global(#RoleOptions.contextsHolders),
 :global(#AppsOptions.contextsHolders),

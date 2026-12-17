@@ -26,5 +26,5 @@ export const getOrganizations = async():Promise<OrganizationApiResponse[]> => {
 
         const data: OrganizationApiResponse[] = await response.json();    
 
-        return data;
+        return data ?? [];
 }

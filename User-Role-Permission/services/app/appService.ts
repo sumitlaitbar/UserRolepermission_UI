@@ -12,8 +12,6 @@ export const  getApps = async (
   roleIds : string[] = []
 ): Promise<AppServiceApiResponse[]> => {
 
-     if(organizationId === undefined) return[]
-
     const UniqueRoleIds = [
       ...new Set(
         roleIds
@@ -23,7 +21,7 @@ export const  getApps = async (
       ),
     ]
     
-   if(UniqueRoleIds.length === 0) return [];
+    if(organizationId===undefined)return[];
 
     const response = await fetch(
       `${BASE_URL}/api/apps`,
@@ -42,9 +40,12 @@ export const  getApps = async (
     if (!response.ok) {
       throw new Error(`HTTP error! Status: ${response.status}`);
     }
+  
+    const data = await response.json()
 
-    return await response.json();
+    return data ?? [];
 };
+
 
 
 export const getAppsByRoleIds = async (
@@ -85,8 +86,8 @@ export const getAppsByRoleIds = async (
     );
   }
 
-  const result: RoleAppResponse[] = await response.json();
+  const data : RoleAppResponse[] = await response.json();
 
-  return result;
+  return data ?? [];
 };
   

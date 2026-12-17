@@ -15,8 +15,9 @@ import useOrganizationId from "@/User-Role-Permission/hooks/useOrganizationId";
 import ConfirmationPopup from "../confirmation-popup/ConfirmationPopup";
 import AddUserRoleTable from "./AddUserRoleTable";
 import AddCheckBox from "./AddCheckBox";
-import useAddUserRole from "@/User-Role-Permission/hooks/add-user/useAddUserRole";
+import useAddUserRole from "@/User-Role-Permission/hooks/user-role-permission-popup/add-user/useAddUserRole";
 import { POPUP_ID } from "@/User-Role-Permission/constants/addUserConstant";
+import DsMultiSelect from "@/lib/Elements/DsComponents/DsSelect/DsMultiSelect";
 
 interface AddUserRolePopupProps {
   isOpen: boolean;
@@ -33,8 +34,8 @@ const AddUserRolePopup = ({ isOpen, onClose, onRefresh }: AddUserRolePopupProps)
 
     addUserOptions,
 
-    addSelectedUser,
-    setAddSelectedUser,
+    addSelectedUsers,
+    setAddSelectedUsers,
 
     addRoleOptions,
     setAddRoleOptions,
@@ -111,7 +112,8 @@ const AddUserRolePopup = ({ isOpen, onClose, onRefresh }: AddUserRolePopupProps)
   // SUBMIT BUTTON VALIDATION
   const isSubmitDisabled =
     isSaving ||
-    !addSelectedUser ||
+    !addSelectedUsers ||
+    addSelectedUsers.length === 0 ||
     !addSelectedRole ||
     assignmentRows.some((row) => !row.selectedApp || row.selectedUnits.length === 0);
 
@@ -144,16 +146,16 @@ const AddUserRolePopup = ({ isOpen, onClose, onRefresh }: AddUserRolePopupProps)
                 User
               </label>
 
-              <DsSingleSelect
+              <DsMultiSelect
                 key={userSelectKey}
                 id="AddUser"
                 label="Select User"
                 placeholder="Select User"
-                isRequired={true}
                 isTypeSearchable={true}
-                options={addUserOptions}
-                selectedOption={addSelectedUser}
-                setSelectOption={setAddSelectedUser}
+                isOptionMultiLine={true}
+                options={addUserOptions ?? []}
+                selectedOptions={addSelectedUsers ?? []}
+                setSelectOptions={setAddSelectedUsers ?? []}
                 onChange={handleUserSearch}
               />
             </div>
@@ -169,10 +171,10 @@ const AddUserRolePopup = ({ isOpen, onClose, onRefresh }: AddUserRolePopupProps)
                 placeholder="Select Role"
                 isRequired={true}
                 isTypeSearchable={true}
-                options={addRoleOptions}
+                options={addRoleOptions ?? []}
                 selectedOption={addSelectedRole}
                 setSelectOption={handleRoleChange}
-                disable={!addSelectedUser}
+                disable={!addSelectedUsers || addSelectedUsers?.length === 0}
               />
             </div>
           </div>
@@ -215,7 +217,7 @@ const AddUserRolePopup = ({ isOpen, onClose, onRefresh }: AddUserRolePopupProps)
 
           <div className={styles.addFooterContainer}>
             <DsButton
-              label={isSaving ? "Saving..." : "Submit"}
+              label={isSaving ? "Submit" : "Submit"}
               buttonColor="btnPrimary"
               buttonViewStyle="btnContained"
               disable={isSubmitDisabled}

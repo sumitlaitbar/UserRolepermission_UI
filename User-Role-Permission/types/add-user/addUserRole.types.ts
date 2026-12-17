@@ -44,7 +44,7 @@ export interface AddUserRoleAssignment {
 
 // POST request body
 export interface AddUserRoleRequest {
-  userId: number;
+  userIds:number[];
   assignments: AddUserRoleAssignment[];
 }
 
@@ -52,6 +52,6 @@ export interface AddUserRoleRequest {
 export interface AddUserRoleResponse {
   success: boolean;
   message: string;
-  userId: number;
+  userId: number[];
   createdAssignments: number;
 }

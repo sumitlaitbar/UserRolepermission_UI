@@ -1,12 +1,12 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 
 import { useUserRolePermissionContext } from "@/User-Role-Permission/context/UserRolePermissionContext";
 import { getApps } from "@/User-Role-Permission/services/app/appService";
 import { DsSelectOption } from "@/lib/Elements/DsComponents/DsSelect/DsSingleSelect";
 import DsMultiSelect from "@/lib/Elements/DsComponents/DsSelect/DsMultiSelect";
-import style from "./App.module.css";
+
 interface AppsProps {
   organizationId: number | undefined;
   roleIds?: string[];
@@ -17,12 +17,18 @@ const Apps: React.FC<AppsProps> = ({ organizationId, roleIds = [] }) => {
   const { appOptions, selectedApps } = context;
   const { setAppOptions, setSelectedApps } = ActionContext;
 
+  const previousOrganizationIdRef = useRef(organizationId);
+
   useEffect(() => {
     let isActive = true;
+    const organizationChanged = previousOrganizationIdRef.current !== organizationId;
+    previousOrganizationIdRef.current = organizationId;
 
     const fetchApps = async () => {
       setAppOptions([]);
-      setSelectedApps([]);
+      if (organizationChanged) {
+        setSelectedApps([]);
+      }
 
       if (organizationId === undefined) {
         return;
@@ -30,15 +36,18 @@ const Apps: React.FC<AppsProps> = ({ organizationId, roleIds = [] }) => {
 
       try {
         const data = await getApps(organizationId, roleIds);
-
+        const Apps = data ?? [];
         if (!isActive) return;
 
-        const options: DsSelectOption[] = data.map((app) => ({
+        const options: DsSelectOption[] = Apps.map((app) => ({
           label: app.appName,
           value: String(app.appId),
         }));
 
         setAppOptions(options);
+        setSelectedApps((current) =>
+          current.filter((selected) => options.some((option) => option.value === selected.value))
+        );
       } catch {
         if (!isActive) return;
         setAppOptions([]);

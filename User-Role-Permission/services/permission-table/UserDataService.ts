@@ -39,7 +39,7 @@
 
       const result = await response.json();
 
-      return result;
+      return result ?? [];
     }
     
   
@@ -74,6 +74,6 @@
 
     const data = await response.json();
 
-    return data
+    return data ?? [];
   };
 

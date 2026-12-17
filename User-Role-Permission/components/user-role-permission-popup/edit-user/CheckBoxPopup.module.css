@@ -3,24 +3,28 @@
 }
 
 .detailPopup {
-  width: min(38rem, calc(100vw - 2rem));
-  min-width: min(38rem, calc(100vw - 2rem));
+  width: min(45vw, 55rem);
+  min-width: min(30rem, calc(100vw - 2rem));
   max-width: calc(100vw - 2rem);
-  height: min(60vh, 40rem);
+  height: min(60vh, 30rem);
   min-height: 0;
-  max-height: min(60vh, 40rem) !important;
+  max-height: min(75vh, 56rem) !important;
 }
 .detailTableWrapper :global(.table > .thead) {
   position: sticky;
   top: 0;
   z-index: 10;
   isolation: isolate;
+  min-width: 100% !important;
+  flex: 0 0 auto;
   flex-shrink: 0;
 }
 
 .detailPopupContent :global(.table > .thead > .tr) {
   position: relative;
   z-index: 10;
+  width: 100%;
+  min-width: 0;
 }
 
 .detailPopupContent :global(.table > .thead .th) {
@@ -45,19 +49,21 @@
 .detailPopupContent {
   display: flex;
   flex-direction: column;
-  gap: clamp(0.5rem, 1vw, 0.75rem);
+  gap: clamp(0.5rem, 2vw, 0.85rem);
   flex: 1;
+  width: 100%;
+  height: 100%;
   min-height: 0;
-  padding-top: clamp(0.25rem, 0.5vw, 0.5rem);
-  padding-left: clamp(0.75rem, 1.5vw, 1.25rem);
-  padding-right: clamp(0.75rem, 1.5vw, 1.25rem);
+  box-sizing: border-box;
+  padding: clamp(0.25rem, 0.5vw, 0.5rem) clamp(0.75rem, 1.5vw, 1.25rem) 0;
   flex-shrink: 0;
   scroll-behavior: smooth;
   overflow: hidden;
 }
 
 .detailTableWrapper {
-  flex: 1;
+  flex: 1 1 0;
+  width: 100%;
   min-height: 0;
   overflow: hidden;
 }
@@ -69,13 +75,14 @@
   bottom: 0;
   z-index: 1;
   justify-content: flex-end;
-  padding-top: 8px;
+  padding-top: 0.6em;
   background: var(--background);
-  margin-bottom: 12px;
+  margin-bottom: 1em;
 }
 
 .detailPopupContent :global(.table) {
   height: 100%;
+  min-height: 0;
   position: relative;
   isolation: isolate;
   overflow-x: auto;
@@ -87,7 +94,7 @@
 .detailPopupContent :global(.tr) {
   width: 100%;
   min-width: 0;
-  column-gap: 15px;
+  align-items: center;
 }
 
 .detailPopupContent :global(.thead),
@@ -98,22 +105,31 @@
   min-width: 0 !important;
 }
 
-.detailPopupContent :global(.tbody > div) {
-  flex: 0 0 auto;
-}
-
 .detailPopupContent :global(.th),
 .detailPopupContent :global(.td) {
   min-width: 0;
+  padding: clamp(0.5rem, 0.75vw, 0.75rem) clamp(0.625rem, 1vw, 1rem);
+}
+
+.detailPopupContent :global(.th) {
+  background: #e9e9e9;
+  align-items: center;
+}
+
+.detailPopupContent :global(.td) {
+  height: clamp(3rem, 4vw, 4rem);
+  min-height: clamp(3rem, 4vw, 4rem);
+  align-items: center;
 }
 
 .detailLocationColumn {
-  flex: 1 1 auto;
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 .detailCheckboxColumn {
-  flex: 0 0 clamp(7rem, 9vw, 10rem);
-  justify-content: flex-start !important;
+  flex: 0 0 27.25%;
+  justify-content: flex-start;
 }
 
 .detailCheckboxColumn :global(.checkBoxContainer) {

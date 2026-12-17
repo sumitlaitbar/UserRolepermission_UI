@@ -59,6 +59,22 @@ interface EditUserRoleTableProps {
   onRemoveDraft: (rowId: string) => void;
 }
 
+const getSelectedLocations = (
+  row: EditableAppRow,
+  locationsByRoleId: Record<number, DsSelectOption[]>,
+  draftLocationsByRowId: Record<string, DsSelectOption[]>
+): DsSelectOption[] => {
+  if (row.isDraft) {
+    return draftLocationsByRowId[row.rowId] ?? [];
+  }
+
+  if (row.roleId === null) {
+    return [];
+  }
+
+  return locationsByRoleId[row.roleId] ?? [];
+};
+
 // eslint-disable-next-line max-lines-per-function
 const EditUserRoleTable = ({
   userId,
@@ -134,7 +150,7 @@ const EditUserRoleTable = ({
         ? appRows.find((item) => item.rowId === row.sourceRowId)
         : undefined;
 
-      const actualRoleId = row.roleId ?? sourceRow?.roleId;
+      const actualRoleId = getEffectiveRoleId(row, appRows);
 
       if (actualRoleId === null || actualRoleId === undefined) {
         return;
@@ -248,7 +264,6 @@ const EditUserRoleTable = ({
               options={appOptions}
               selectedOption={selectedOption}
               placeholder="Select App"
-              // label=""
               setSelectOption={(option) => onDraftAppChange(current.rowId, option)}
             />
           );
@@ -263,12 +278,11 @@ const EditUserRoleTable = ({
 
         cellRenderer: (_value, row) => {
           const current = row as EditableAppRow;
-
-          const selectedLocations = current.isDraft
-            ? (draftLocationsByRowId[current.rowId] ?? [])
-            : current.roleId === null
-              ? []
-              : (locationsByRoleId[current.roleId] ?? []);
+          const selectedLocations = getSelectedLocations(
+            current,
+            locationsByRoleId,
+            draftLocationsByRowId
+          );
 
           return (
             <DsMultiSelect
@@ -295,11 +309,25 @@ const EditUserRoleTable = ({
         cellRenderer: (_value, row) => {
           const current = row as EditableAppRow;
           const hasAvailableApps = getAppOptions(current, null).length > 0;
-          const canEdit = !current.isDraft || (current.roleId !== null && current.appId !== null);
+          const selectedLocations = getSelectedLocations(
+            current,
+            locationsByRoleId,
+            draftLocationsByRowId
+          );
+          const hasSelectedLocations = selectedLocations.length > 0;
+          const canEdit =
+            hasSelectedLocations &&
+            (!current.isDraft || (current.roleId !== null && current.appId !== null));
+          let editButtonTitle = "Select a location before editing";
+
+          if (hasSelectedLocations) {
+            editButtonTitle = canEdit ? "Edit" : "Select an app before editing";
+          }
+          const canAdd = hasAvailableApps && (!current.isDraft || current.appId !== null);
           let addButtonTitle = "No more apps available";
 
-          if (current.isDraft) {
-            addButtonTitle = "Cannot add from a draft row";
+          if (hasAvailableApps && current.isDraft && current.appId === null) {
+            addButtonTitle = "Select an app before adding another row";
           } else if (hasAvailableApps) {
             addButtonTitle = "Add";
           }
@@ -308,7 +336,7 @@ const EditUserRoleTable = ({
             <div className={styles.tableActions}>
               <button
                 type="button"
-                title={canEdit ? "Edit" : "Select an app before editing"}
+                title={editButtonTitle}
                 aria-label={`Edit ${current.appName || "application"}`}
                 disabled={!canEdit}
                 onClick={() => {
@@ -324,7 +352,7 @@ const EditUserRoleTable = ({
                 type="button"
                 title={addButtonTitle}
                 aria-label={`Add application after ${current.appName || "draft"}`}
-                disabled={current.isDraft || !hasAvailableApps}
+                disabled={!canAdd}
                 onClick={() => onAddRow(current.rowId)}
               >
                 <IconFactory name="add" />
@@ -334,7 +362,7 @@ const EditUserRoleTable = ({
                 type="button"
                 title="Delete"
                 aria-label={`Delete ${current.appName || "draft"}`}
-                disabled={!current.isDraft}
+
                 onClick={() => {
                   if (current.isDraft) {
                     onRemoveDraft(current.rowId);

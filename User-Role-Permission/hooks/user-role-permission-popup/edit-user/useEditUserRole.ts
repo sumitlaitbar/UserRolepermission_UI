@@ -25,7 +25,7 @@
     onRefresh
   }:UseEditUserRoleProps) => {
         const { context } = useUserRolePermissionContext();
-        const { roleOptions, selectedApps } = context;
+        const { roleOptions,selectedRoles, selectedApps } = context;
       
         const [userRoleAssignments, setUserRoleAssignments] = useState<UserRoleApiResponse[]>([]);
       
@@ -79,11 +79,11 @@
           }, []);
         
           const initializeEditor = useCallback(
-            (assignments: UserRoleApiResponse[], apps: RoleAppResponse[]) => {
+            (filteredAssignments: UserRoleApiResponse[], apps: RoleAppResponse[]) => {
               // Actual RoleIds assigned to this user.
               const assignedRoleIds = [
                 ...new Set(
-                  assignments
+                  filteredAssignments
                     .map((assignment) => Number(assignment.roleId))
                     .filter((roleId) => Number.isFinite(roleId) && roleId > 0)
                 ),
@@ -93,7 +93,7 @@
         
               const allAssignedLocationIds = new Set<string>();
         
-              assignments.forEach((assignment) => {
+              filteredAssignments.forEach((assignment) => {
                 const roleId = Number(assignment.roleId);
                 const unitId = assignment.organizationUnitId;
         
@@ -137,7 +137,7 @@
                   locationIds.has(String(option.value))
                 );
               });
-              const sortedAssignments = [...assignments].sort((a, b) => {
+              const sortedAssignments = [...filteredAssignments].sort((a, b) => {
                 const activeDifference = Number(isActiveAssignment(b)) - Number(isActiveAssignment(a));
         
                 if (activeDifference !== 0) {
@@ -239,15 +239,38 @@
             throw new Error("Unable to load apps without a selected organization.");
           }
           const assignments = await getUserRoles(userId);
-          console.log("Fetched user role assignments:", assignments);
-          console.log(assignments)
+
+          console.log("user Roles",assignments)
+
+          const selectedRoleIds = selectedRoles?.flatMap((role)=> 
+            String(role.value)
+            .split(",")
+            .map(id=>Number(id.trim()))
+            .filter((id)=>Number.isFinite(id) && id>0)
+        );
+
+            const selectedAppIds= selectedApps?.flatMap((app)=>
+            String(app.value)
+            .split(",")
+            .map(id=>Number(id.trim()))
+            .filter((id)=>Number.isFinite(id) && id>0)
+          );
+        
+          const filteredAssignment = selectedRoleIds.length===0 ?
+             assignments ?? [] : 
+             (assignments ?? []).filter((assignment)=> 
+            selectedRoleIds.includes(Number(assignment.roleId))
+            );
+
+         
+     
           if (!mounted) return;
 
-          setUserRoleAssignments(assignments);
+          setUserRoleAssignments(filteredAssignment ?? []);
 
           const assignedRoleIds = [
             ...new Set(
-              assignments
+              filteredAssignment
                 .map((assignment) => Number(assignment.roleId))
                 .filter((roleId) => Number.isFinite(roleId) && roleId > 0)
             ),
@@ -259,10 +282,6 @@
             setLocationsByRoleId({});
             setAssignmentFlags({});
             setAllLocationOptions(organizationUnitOptions);
-            return;
-          }
-
-          if (!roleOptions || roleOptions.length === 0) {
             return;
           }
 
@@ -288,19 +307,28 @@
             ),
           ];
 
+          // const allRelatedRoleIds = assignedRoleIds;
+
           if (allRelatedRoleIds.length === 0) {
             throw new Error(
               "No matching RoleIds were found for this user's assigned roles. Check the role mapping options."
             );
-          }
-          const apps = await getAppsByRoleIds(Number(organizationId), allRelatedRoleIds);
+          };
+      const apps = await getAppsByRoleIds(Number(organizationId), allRelatedRoleIds);
 
           if (!mounted) return;
 
-          const requestedRoleIdSet = new Set(allRelatedRoleIds);
+        const requestedRoleIdSet = new Set(allRelatedRoleIds);
 
-          const validApps = apps.filter((app) => requestedRoleIdSet.has(Number(app.roleId)));
+        const allRoleApps = (apps ?? []).filter((app) =>
+        requestedRoleIdSet.has(Number(app.roleId))
+      );
 
+      const validApps = allRoleApps.filter(
+        (app) =>
+          selectedAppIds.length === 0 ||
+          selectedAppIds.includes(Number(app.appId))
+);
           const returnedRoleIds = [...new Set(validApps.map((app) => Number(app.roleId)))];
 
           const missingRoleIds = allRelatedRoleIds.filter(
@@ -311,8 +339,8 @@
             return;
           }
 
-          setRoleApps(validApps);
-          initializeEditor(assignments, validApps);
+          setRoleApps(allRoleApps);
+          initializeEditor(filteredAssignment, validApps);
         } catch (error) {
           if (!mounted) return;
 
@@ -337,7 +365,7 @@
       return () => {
         mounted = false;
       };
-    }, [userId, organizationId, initializeEditor, organizationUnitOptions, roleOptions]);
+    }, [userId, organizationId, initializeEditor,roleOptions,organizationUnitOptions, selectedRoles,selectedApps]);
 
     const handleLocationChange = useCallback(
       (rowId: string, roleId: number | null, isDraft: boolean, options: DsSelectOption[]) => {
@@ -494,14 +522,22 @@
         }
 
         const existingRoleLocations = locationsByRoleId[selectedRoleId];
+        const draftLocations = draftLocationsByRowId[draftRowId];
 
         const sourceLocations =
           sourceRow.roleId === null
             ? (draftLocationsByRowId[sourceRow.rowId] ?? [])
             : (locationsByRoleId[sourceRow.roleId] ?? []);
 
-        const targetLocations =
-          existingRoleLocations !== undefined ? existingRoleLocations : [...sourceLocations];
+        let targetLocations = [...sourceLocations];
+
+        if (existingRoleLocations !== undefined) {
+          targetLocations = existingRoleLocations;
+        }
+
+        if (draftLocations !== undefined) {
+          targetLocations = [...draftLocations];
+        }
 
 
         setLocationsByRoleId((previous) => ({
@@ -714,7 +750,6 @@
 
     const handleSubmit = async () => {
       if (!isDirty || changedRoleIds.size === 0) {
-      
         return;
       }
 

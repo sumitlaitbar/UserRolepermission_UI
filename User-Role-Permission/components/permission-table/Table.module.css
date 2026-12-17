@@ -157,7 +157,7 @@
   padding: clamp(0.3125rem, 0.4vw, 0.75rem) clamp(0.5rem, 0.6vw, 1rem);
   border: 0;
   border-radius: 1.5625rem;
-  margin: clamp(0.125rem, 0.2vw, 0.25rem) 0;
+  margin: clamp(0.135rem, 0.2vw, 0.25rem) 0;
   background: transparent;
   color: var(--primary);
   font-size: var(--font-12);

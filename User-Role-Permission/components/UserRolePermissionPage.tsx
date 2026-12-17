@@ -17,12 +17,14 @@ import DsApplication from "@/lib/Elements/ERPComponents/DsApplicationComponents/
 import Toaster from "@/lib/Elements/DsComponents/DsToaster/NewToaster";
 import useOrganizationId from "../hooks/useOrganizationId";
 import { USER_ROLE_PERMISSION_TOASTER_ID } from "../constants/toaster";
+import CopyFrom from "./user-role-permission-popup/copyfrom-popup/CopyFrom";
 
 export const UserRolePermissionPage = () => {
   const { context, ActionContext } = useUserRolePermissionContext();
   const { setRefreshKey } = ActionContext;
-  const { selectedRoles } = context;
+  const { selectedRoles, selectedApps } = context;
   const [isAddPopupOpen, setIsAddPopupOpen] = useState(false);
+  const [isCopyPopupOpen, setIsCopyPopupOpen] = useState(false);
 
   const organizationId = useOrganizationId();
 
@@ -31,6 +33,7 @@ export const UserRolePermissionPage = () => {
     [selectedRoles]
   );
 
+  const appIds = useMemo(() => selectedApps.map((app) => String(app.value)), [selectedApps]);
   return (
     <>
       <DsApplication
@@ -49,6 +52,18 @@ export const UserRolePermissionPage = () => {
               onClick={() => setIsAddPopupOpen(true)}
               disable={organizationId === undefined}
             />
+            <button
+              type="button"
+              className={styles.copyButton}
+              disabled={organizationId === undefined}
+              aria-label="Copy user role permissions"
+              title={
+                organizationId === undefined ? "Select an organization before copying" : "Copy"
+              }
+              onClick={() => setIsCopyPopupOpen(true)}
+            >
+              <IconFactory name="copy" />
+            </button>
           </div>
         }
       >
@@ -63,7 +78,7 @@ export const UserRolePermissionPage = () => {
             <label className={styles.filterLabel} htmlFor="Role">
               Role
             </label>
-            <Role organizationId={organizationId} />
+            <Role organizationId={organizationId} appIds={appIds} />
           </div>
           <div className={styles.filterField}>
             <label className={styles.filterLabel} htmlFor="Apps">
@@ -83,6 +98,13 @@ export const UserRolePermissionPage = () => {
           onRefresh={() => setRefreshKey((prev) => prev + 1)}
         />
       </DsApplication>
+
+      <CopyFrom
+        isOpen={isCopyPopupOpen}
+        onClose={() => setIsCopyPopupOpen(false)}
+        onRefresh={() => setRefreshKey((prev) => prev + 1)}
+      />
+
       <Toaster id={USER_ROLE_PERMISSION_TOASTER_ID} position="top" />
     </>
   );

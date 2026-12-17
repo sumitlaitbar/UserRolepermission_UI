@@ -24,15 +24,15 @@ export const useAddUserRole = (
   onClose: () => void,
   onRefresh: () => void
 ) => {
-       const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-       const searchRequestId = useRef(0);
-       const nextAssignmentId = useRef(1);
-     
+  const searchRequestId = useRef(0);
+  const nextAssignmentId = useRef(1);
+  
+      const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
        // Cache the first 300 users.
        const usersCache = useRef<UserCache | null>(null);
      
        const [addUserOptions, setAddUserOptions] = useState<DsSelectOption[]>([]);
-       const [addSelectedUser, setAddSelectedUser] = useState<DsSelectOption | undefined>();
+       const [addSelectedUsers, setAddSelectedUsers] = useState<DsSelectOption[] | undefined>([]);
      
        const [addRoleOptions, setAddRoleOptions] = useState<DsSelectOption[]>([]);
        const [addSelectedRole, setAddSelectedRole] = useState<DsSelectOption | undefined>();
@@ -183,7 +183,7 @@ export const useAddUserRole = (
 
       const response = await getOrganizationUnit(organizationId);
 
-      const options: DsSelectOption[] = response.map((unit) => ({
+      const options: DsSelectOption[] = (response ?? []).map((unit) => ({
         label: `${unit.organizationUnitName}-${unit.organizationUnitType}(${
           unit.organizationUnitSubType ? ` ${unit.organizationUnitSubType}` : ""
         })`,
@@ -224,6 +224,7 @@ export const useAddUserRole = (
       setAddUserOptions(options);
     } catch (error) {
       setAddUserOptions([]);
+
       throw new Error(`Failed to fetch users: ${error}`);
     }
   }, []);
@@ -264,7 +265,7 @@ export const useAddUserRole = (
         setAddUserOptions(userOptions);
       } catch{
         if (currentRequestId === searchRequestId.current) {
-                setAddSelectedUser(undefined);
+                setAddSelectedUsers(undefined);
                 return;
         }   
       }
@@ -302,8 +303,8 @@ export const useAddUserRole = (
       }
 
       const response = await getAppsByRoleIds(organizationId, roleIds);
-
-      setRoleApps(response);
+     
+      setRoleApps(response ?? []);
 
       const appOptions: DsSelectOption[] = response.map((app) => ({
         label: app.appName,
@@ -328,7 +329,7 @@ export const useAddUserRole = (
     try {
       const data = await getRoles(organizationId);
 
-      const options: DsSelectOption[] = data.map((role) => ({
+      const options: DsSelectOption[] = (data ?? []).map((role) => ({
         label: role.roleName,
         value: role.roleIds.map(String).join(","),
       }));
@@ -344,7 +345,7 @@ export const useAddUserRole = (
     ClosePopup(POPUP_ID);
 
     // Clear selected User and Role.
-    setAddSelectedUser(undefined);
+    setAddSelectedUsers(undefined);
     setAddSelectedRole(undefined);
     setEditingRowId(null)
 
@@ -388,7 +389,7 @@ export const useAddUserRole = (
   
     // SUBMIT USER ROLE ASSIGNMENTS
   const handleSubmit = useCallback(async () => {
-    if (!addSelectedUser || !addSelectedRole) {
+    if (!addSelectedUsers || addSelectedUsers.length===0 || !addSelectedRole) {
       return;
     }
 
@@ -413,7 +414,8 @@ export const useAddUserRole = (
         return [];
       }
 
-      // Assign the selected App's RoleId to every selected Unit.
+  // Assign the selected App's RoleId to every selected Unit.
+
       return row.selectedUnits.map((unit) => {
         const locationId = getLocationId(unit.value);
         const flags = row.locationFlags?.[locationId];
@@ -430,9 +432,11 @@ export const useAddUserRole = (
     if (assignments.length === 0) {
       return;
     }
+    
+    const userIds= addSelectedUsers.map((user)=>Number(user?.value)).filter(Boolean)
 
     const payload: AddUserRoleRequest = {
-      userId: Number(addSelectedUser.value),
+      userIds:userIds,
       assignments,
     };
 
@@ -475,7 +479,7 @@ export const useAddUserRole = (
       setIsSaving(false);
   
     }
-  }, [addSelectedUser, addSelectedRole, assignmentRows, roleApps, onRefresh, handlePopupClose]);
+  }, [addSelectedUsers, addSelectedRole, assignmentRows, roleApps, onRefresh, handlePopupClose]);
 
     useEffect(() => {
       if (!isDirty) return;
@@ -526,8 +530,8 @@ export const useAddUserRole = (
 
     addUserOptions,
     setAddUserOptions,
-    addSelectedUser,
-    setAddSelectedUser,
+    addSelectedUsers,
+    setAddSelectedUsers,
 
     addRoleOptions,
     setAddRoleOptions,

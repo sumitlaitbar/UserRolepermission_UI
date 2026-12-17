@@ -21,8 +21,8 @@ const Organization = () => {
     const fetchOrganizationOptions = async () => {
       try {
         const data = await getOrganizations();
-
-        const options: DsSelectOption[] = data.map((org) => ({
+        const organization = data ?? [];
+        const options: DsSelectOption[] = organization.map((org) => ({
           value: String(org.organizationId),
           label: org.organizationName,
         }));

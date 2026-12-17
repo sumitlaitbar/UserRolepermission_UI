@@ -72,15 +72,7 @@ const OrganizationUnitCell: React.FC<OrganizationUnitCellProps> = ({ rowId, unit
 
     closeAllContext();
 
-    displayContext(
-      event,
-      contextId,
-      "vertical",
-      "right",
-      width ? `${width}px` : undefined,
-      undefined,
-      container
-    );
+    displayContext(event, contextId, "vertical", "right", `${width}px`, undefined, container);
   };
 
   return (

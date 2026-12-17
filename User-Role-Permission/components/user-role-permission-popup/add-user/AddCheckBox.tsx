@@ -152,7 +152,7 @@ const AddCheckBox = ({
     <DsPopup
       id={POPUP_ID}
       title={`${roleName} - ${appName}`}
-      size="auto"
+      size="medium"
       position="center"
       className={styles.checkboxDetailPopup}
       onClose={handleClose}

@@ -10,7 +10,7 @@ import Loader from "@/lib/Elements/DsComponents/DsLoader/loader";
 
 import useOrganizationId from "@/User-Role-Permission/hooks/useOrganizationId";
 import EditUserRoleTable from "./EditUserRoleTable";
-import useEditUserRole from "@/User-Role-Permission/hooks/edit-user/useEditUserRole";
+import useEditUserRole from "@/User-Role-Permission/hooks/user-role-permission-popup/edit-user/useEditUserRole";
 import ConfirmationPopup from "../confirmation-popup/ConfirmationPopup";
 
 export interface EditUserRolePopupProps {

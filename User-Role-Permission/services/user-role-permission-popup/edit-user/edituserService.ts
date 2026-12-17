@@ -5,7 +5,7 @@
 
   // GET existing role assignments for selected user
   export const getUserRoles = async (
-    userId: number
+    userId: number |undefined
   ): Promise<UserRoleApiResponse[]> => {
     
       const response = await fetch(
@@ -22,9 +22,9 @@
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
-
-      return await response.json();
-
+  
+      const data = await response.json();
+       return data ?? [];
   };
 
   // PATCH existing role assignments

@@ -6,29 +6,53 @@ export interface RoleApiResponse {
   roleIds: number[];
 }
 
+// Fetch all roles belonging to an organization
 export const getRoles = async (
   organizationId: number | undefined
 ): Promise<RoleApiResponse[]> => {
+  if (organizationId === undefined) return [];
 
-      if(organizationId===undefined)return[];
+  const response = await fetch(`${BASE_URL}/api/Roles`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ organizationId }),
+  });
 
-    const response = await fetch(
-      `${BASE_URL}/api/Roles`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body:JSON.stringify({organizationId})
-      }
-    );
+  if (!response.ok) {
+    throw new Error(`HTTP error! status: ${response.status}`);
+  }
 
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
+  const data: RoleApiResponse[] = await response.json();
+
+  return data ?? [];
+};
+
+// Fetch roles belonging to a selected application
+export const getRolesByApps = async (
+  organizationId: number,
+  appIds: string[] = []
+): Promise<RoleApiResponse[]> => {
+  if (!organizationId || appIds.length === 0) return [];
+
+  const response = await fetch(
+    `${BASE_URL}/api/Roles/roles-by-apps`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        organizationId,
+        appIds: appIds.map(Number),
+      }),
     }
+  );
 
-    const data: RoleApiResponse[] = await response.json();
+  if (!response.ok) {
+    throw new Error(`HTTP error! status: ${response.status}`);
+  }
 
-    return data;
-  
+  return await response.json();
 };

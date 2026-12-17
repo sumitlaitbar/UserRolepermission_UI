@@ -37,12 +37,11 @@
 .addSingleSelectField {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
-  align-items: center;
+  align-items: start;
   gap: 0.5rem;
-  margin-left: 0em;
+  margin-left: 0;
   min-width: 0;
 }
-
 .addSingleSelectField > :last-child {
   width: 100%;
   max-width: clamp(30rem, 40vw, 45rem);
@@ -50,10 +49,16 @@
 }
 
 .addSingleSelectLabel {
+  --input-height: 2rem; /* set this to your input box height */
+
   display: flex;
   align-items: center;
-  align-self: center !important;
-  min-height: clamp(2rem, 2vw, 4rem);
+  align-self: start;
+  box-sizing: border-box;
+  height: var(--input-height);
+  min-height: 0;
+  margin: 0;
+  padding: 0;
   line-height: 1;
   color: var(--grey-800);
   font-size: var(--font-16);
@@ -64,22 +69,22 @@
    SECTION LABEL
 ========================================= */
 
-.addcontainerlabel {
+/* .addcontainerlabel {
   margin-top: 1.6rem;
   color: var(--grey-800);
   font-weight: 500;
   font-size: var(--font-12);
   flex-shrink: 0;
-}
+} */
 
 /* Keep dropdown field height consistent */
-:global(#AddUserPopup) fieldset {
+/* :global(#AddUserPopup) fieldset {
   width: 100% !important;
   min-width: 0 !important;
   min-height: 2rem !important;
   max-height: 4rem !important;
   box-sizing: border-box;
-}
+} */
 
 /* =========================================
    ASSIGNMENT SECTION
@@ -121,7 +126,7 @@
    USER DROPDOWN SECONDARY LABEL
 ========================================= */
 
-:global(#AddUserOptions) [tabindex="1"] {
+/* :global(#AddUserOptions) [tabindex="1"] {
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
@@ -139,7 +144,7 @@
   font-size: 0.625rem !important;
   line-height: 1.2;
   opacity: 1;
-}
+} */
 
 /* =========================================
    TABLET AND MOBILE RESPONSIVENESS

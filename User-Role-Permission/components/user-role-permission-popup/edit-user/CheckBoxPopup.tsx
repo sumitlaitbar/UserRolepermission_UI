@@ -229,7 +229,7 @@ const CheckBoxPopup = ({
     <DsPopup
       id="EditUserRoleDetailsPopup"
       title={`${row.roleName} - ${row.appName}`}
-      size="auto"
+      size="medium"
       type="standard"
       position="center"
       className={styles.detailPopup}

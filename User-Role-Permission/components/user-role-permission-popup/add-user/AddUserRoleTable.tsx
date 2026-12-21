@@ -66,7 +66,17 @@ const AddUserRoleTable = ({
             id={`AddApp-${row.id}`}
             placeholder="Select App"
             isTypeSearchable={true}
-            options={appOptions}
+            options={appOptions.filter((option) => {
+              const isSelectedInAnotherRow = rows.some(
+                (otherRow) =>
+                  otherRow.id !== row.id &&
+                  String(otherRow.selectedApp?.value) === String(option.value)
+              );
+
+              return (
+                !isSelectedInAnotherRow || String(row.selectedApp?.value) === String(option.value)
+              );
+            })}
             selectedOption={row.selectedApp ?? undefined}
             setSelectOption={(selectedApp) => onAppChange(row.id, selectedApp)}
             disable={isAppDisabled}

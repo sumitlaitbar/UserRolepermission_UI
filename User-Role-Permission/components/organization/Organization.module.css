@@ -1,8 +1,6 @@
-.OrgdropdownContainer {
-  display: flex;
-  align-items: flex-start;
-  width: 100%;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
+@media (min-width: 90rem) {
+  .organizationSelect :global(fieldset > div:first-of-type svg) {
+    width: clamp(1rem, 1vw, 3rem) !important;
+    height: clamp(1rem, 1vw, 3rem) !important;
+  }
 }

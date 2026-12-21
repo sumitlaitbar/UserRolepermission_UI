@@ -94,7 +94,6 @@
   align-items: flex-start;
   flex-wrap: nowrap;
 }
-
 .roleCard :global(.tbody .td) {
   border-bottom: 0;
 }

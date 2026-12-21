@@ -5,7 +5,6 @@ import { openSans } from "@/fonts/sans";
 import { getPublicConstants } from "@/lib/Common/constants-generation/api/constants-registry";
 import { getPublicUrlRegistry } from "@/lib/Common/constants-generation/api/url-registry";
 import { ConstantsProvider } from "@/lib/Common/constants-generation/ui/utils";
-import { UrlRegistryProvider } from "@/lib/Common/constants-generation/ui/urlContext";
 import { ThemeContextProvider } from "@/lib/Elements/DsThemeProvider/DsThemeContext";
 import { ThemeSync } from "@/lib/Elements/DsThemeProvider/DsThemeSyncer";
 

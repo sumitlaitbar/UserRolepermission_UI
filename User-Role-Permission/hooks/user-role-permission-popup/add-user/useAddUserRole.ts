@@ -251,6 +251,8 @@ export const useAddUserRole = (
     // Search the API after the debounce delay.
     searchTimer.current = setTimeout(async () => {
       try {
+
+        console.log("searchTerm",searchTerm)
         // No organizationId is sent.
         const response = await getUsers({
           searchTerm,
@@ -262,6 +264,7 @@ export const useAddUserRole = (
         }
 
         const userOptions = mapUsersToOptions(response.items ?? []);
+        console.log("userOptions",userOptions)
         setAddUserOptions(userOptions);
       } catch{
         if (currentRequestId === searchRequestId.current) {

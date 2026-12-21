@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo } from "react";
-
 import styles from "./Table.module.css";
 import OrganizationUnitCell from "./OrganizationUnitCell";
 import UserDetailsCell from "./UserDetailsCell";

@@ -2,9 +2,9 @@
   width: clamp(30rem, 100vw, 20rem);
   min-width: auto;
   max-width: calc(100vw - 7rem);
-  height: clamp(15rem, 50vh, 15rem);
-  min-height: auto;
-  max-height: calc(100vh - 10rem) !important;
+  height: clamp(10rem, 45vh, 25rem);
+  min-height: 10rem;
+  max-height: calc(100vh - 1rem) !important;
 }
 
 .copyFromPopup > :global(div:last-child) {
@@ -15,7 +15,8 @@
   overflow: hidden;
 }
 
-.copySingleSelectLabel {
+.copySingleSelectLabel,
+.copyMultiselectLabel {
   display: flex;
   justify-content: flex-start;
   align-items: center;
@@ -33,10 +34,12 @@
 }
 
 .singleSelectWrapper {
+  flex: 1 1 auto;
   display: grid;
-  grid-template-rows: repeat(2, minmax(0, 1fr));
-  gap: clamp(0.2rem, 1vw, 1.5rem);
-  margin-top: -0.3em;
+  grid-template-rows: max-content max-content;
+  align-content: start;
+  row-gap: clamp(1rem, 0.8vh, 0.8rem);
+  margin-top: 0;
   width: 100%;
   min-width: 0;
   padding-left: 2em;
@@ -49,10 +52,32 @@
   gap: 0.375rem;
   min-width: 0;
 }
+.copyMultiselectField {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+  padding: 0;
+}
+
+.copyMultiselectField > :last-child {
+  width: 100%;
+  min-width: 0;
+}
 
 .singleselectField > :last-child {
   width: 100%;
   min-width: 0;
+}
+
+:global(#multiSelectComponentcopytouser) [class*="selectedcontaineradd"] {
+  margin: 0.125rem 0;
+  padding: 0.125rem 0.25rem;
+}
+
+:global(#multiSelectComponentcopytouser) [class*="selecteditemadd"],
+:global(#multiSelectComponentcopytouser) [class*="remainingOptionsButton"] {
+  padding: 0.25rem 0.5rem;
 }
 
 .SubmitbtnWrapper {
@@ -63,7 +88,7 @@
   width: 100%;
   margin-top: auto;
   box-sizing: border-box;
-  padding: 0.6em;
+  padding: 0.4em;
 }
 
 .copySubmitButton {
@@ -76,14 +101,25 @@
   padding: 0 !important;
 }
 
+:global(#copyfromuserOptions) [class*="option"]::before,
+:global(#copytouserOptions) [class*="option"]::before {
+  display: none !important;
+}
+
 @media (max-width: 40rem) {
+  .copyFromPopup {
+    height: min(24rem, calc(100vh - 2rem));
+    min-height: 0;
+    max-height: calc(100vh - 2rem) !important;
+  }
+
   .copyfromcontainer {
     padding: 1em;
   }
 
   .singleSelectWrapper {
     grid-template-columns: minmax(0, 1fr);
-    gap: 0.75rem;
+    row-gap: 0.75rem;
   }
 }
 
@@ -92,9 +128,9 @@
     width: clamp(30rem, 45vw, 45rem);
     min-width: 0;
     max-width: calc(100vw - 7rem);
-    height: clamp(23rem, 33.333vh, 25rem);
+    height: clamp(24rem, 43vh, 28rem);
     min-height: 0;
-    max-height: calc(100vh - 10rem) !important;
+    max-height: calc(100vh - 3rem) !important;
   }
   .copySubmitButton {
     box-sizing: border-box !important;

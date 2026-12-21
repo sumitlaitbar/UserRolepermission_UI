@@ -57,6 +57,8 @@ interface EditUserRoleTableProps {
   onAddRow: (sourceRowId: string) => void;
   onDraftAppChange: (draftRowId: string, option: DsSelectOption | undefined) => void;
   onRemoveDraft: (rowId: string) => void;
+  onDeleteSourceRow: (rowId: string) => void;
+  isSaving: boolean;
 }
 
 const getSelectedLocations = (
@@ -91,6 +93,8 @@ const EditUserRoleTable = ({
   onAddRow,
   onDraftAppChange,
   onRemoveDraft,
+  onDeleteSourceRow,
+  isSaving,
 }: EditUserRoleTableProps): React.ReactElement => {
   const [editingRow, setEditingRow] = useState<EditableAppRow | null>(null);
   const roleCardsRef = useRef<HTMLDivElement>(null);
@@ -265,6 +269,7 @@ const EditUserRoleTable = ({
               selectedOption={selectedOption}
               placeholder="Select App"
               setSelectOption={(option) => onDraftAppChange(current.rowId, option)}
+              disable={isSaving}
             />
           );
         },
@@ -295,6 +300,7 @@ const EditUserRoleTable = ({
               placeholder="Select Location"
               isOptionMultiLine={true}
               isTypeSearchable={true}
+              disable={isSaving}
             />
           );
         },
@@ -338,7 +344,7 @@ const EditUserRoleTable = ({
                 type="button"
                 title={editButtonTitle}
                 aria-label={`Edit ${current.appName || "application"}`}
-                disabled={!canEdit}
+                disabled={!canEdit || isSaving}
                 onClick={() => {
                   const roleId = getEffectiveRoleId(current, appRows);
 
@@ -352,7 +358,7 @@ const EditUserRoleTable = ({
                 type="button"
                 title={addButtonTitle}
                 aria-label={`Add application after ${current.appName || "draft"}`}
-                disabled={!canAdd}
+                disabled={!canAdd || isSaving}
                 onClick={() => onAddRow(current.rowId)}
               >
                 <IconFactory name="add" />
@@ -362,10 +368,12 @@ const EditUserRoleTable = ({
                 type="button"
                 title="Delete"
                 aria-label={`Delete ${current.appName || "draft"}`}
-
+                disabled={isSaving}
                 onClick={() => {
                   if (current.isDraft) {
                     onRemoveDraft(current.rowId);
+                  } else {
+                    onDeleteSourceRow(current.rowId);
                   }
                 }}
               >
@@ -389,6 +397,8 @@ const EditUserRoleTable = ({
       onLocationChange,
       onAddRow,
       onRemoveDraft,
+      onDeleteSourceRow,
+      isSaving,
       getAppOptions,
     ]
   );

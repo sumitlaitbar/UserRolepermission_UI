@@ -217,10 +217,10 @@ const AddUserRolePopup = ({ isOpen, onClose, onRefresh }: AddUserRolePopupProps)
 
           <div className={styles.addFooterContainer}>
             <DsButton
-              label={isSaving ? "Submit" : "Submit"}
+              label={"Submit"}
               buttonColor="btnPrimary"
               buttonViewStyle="btnContained"
-              disable={isSubmitDisabled}
+              disable={isSubmitDisabled || isSaving}
               onClick={handleSubmit}
             />
           </div>

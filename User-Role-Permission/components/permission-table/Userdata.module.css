@@ -8,3 +8,20 @@
   height: 0.4em;
   transform-origin: center -12px;
 }
+
+@media (min-width: 90rem) {
+  .loader {
+    font-size: clamp(1rem, 1.25vw, 1.5rem);
+  }
+
+  .loader > div {
+    width: 2.25em;
+    height: 2.25em;
+  }
+
+  .loader > div > span {
+    width: 0.5em;
+    height: 0.5em;
+    transform-origin: center -1.125em;
+  }
+}

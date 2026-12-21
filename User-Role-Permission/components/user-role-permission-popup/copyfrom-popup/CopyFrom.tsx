@@ -14,7 +14,7 @@ import useCopyFrom from "@/User-Role-Permission/hooks/user-role-permission-popup
 import useOrganizationId from "@/User-Role-Permission/hooks/useOrganizationId";
 import { showToaster } from "@/lib/Elements/DsComponents/DsToaster/NewToaster";
 import { USER_ROLE_PERMISSION_TOASTER_ID } from "@/User-Role-Permission/constants/toaster";
-
+import DsMultiSelect from "@/lib/Elements/DsComponents/DsSelect/DsMultiSelect";
 
 interface CopyFromPopupProps {
   onClose: () => void;
@@ -53,12 +53,11 @@ const CopyFrom: React.FC<CopyFromPopupProps> = ({ onClose, isOpen, onRefresh }) 
   }, [isOpen, fetchAllUsers]);
 
   const handleCopyClick = async () => {
-    const success = await handleCopy();
+    const result = await handleCopy();
 
-    if (success) {
+    if (result.success) {
       await onRefresh();
       handlePopupClose();
-
       showToaster(USER_ROLE_PERMISSION_TOASTER_ID, {
         message: "User Role Permissions Copied successfully.",
         type: "success",
@@ -67,7 +66,7 @@ const CopyFrom: React.FC<CopyFromPopupProps> = ({ onClose, isOpen, onRefresh }) 
       });
     } else {
       showToaster(USER_ROLE_PERMISSION_TOASTER_ID, {
-        message: "Failed to Copy Permissions",
+        message: result.message || "Failed to Copy Permissions",
         type: "error",
         position: "top",
         duration: 3000,
@@ -106,18 +105,19 @@ const CopyFrom: React.FC<CopyFromPopupProps> = ({ onClose, isOpen, onRefresh }) 
           </div>
 
           {/* TO USER */}
-          <div className={styles.singleselectField}>
-            <label className={styles.copySingleSelectLabel}>To</label>
+          <div className={styles.copyMultiselectField}>
+            <label className={styles.copyMultiselectLabel}>To</label>
 
-            <DsSingleSelect
+            <DsMultiSelect
               id="copytouser"
               placeholder="Select User"
               isRequired={true}
               isTypeSearchable={true}
-              options={copyToUserOption}
-              selectedOption={selectedCopyToUsers}
-              setSelectOption={setSelectedCopyToUsers}
+              options={copyToUserOption.filter((o) => o.value !== selectedCopyFromUsers?.value)}
+              selectedOptions={selectedCopyToUsers}
+              setSelectOptions={setSelectedCopyToUsers}
               onChange={handleCopyToSearch}
+              isOptionMultiLine={true}
               disable={!selectedCopyFromUsers?.value}
             />
           </div>
@@ -133,8 +133,8 @@ const CopyFrom: React.FC<CopyFromPopupProps> = ({ onClose, isOpen, onRefresh }) 
             className={styles.copySubmitButton}
             disable={
               !selectedCopyFromUsers ||
-              !selectedCopyToUsers ||
-              selectedCopyFromUsers.value === selectedCopyToUsers.value ||
+              !selectedCopyToUsers?.length ||
+              selectedCopyToUsers.some((u) => u.value === selectedCopyFromUsers?.value) ||
               isCopying
             }
             onClick={handleCopyClick}

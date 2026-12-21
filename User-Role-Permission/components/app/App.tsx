@@ -65,7 +65,7 @@ const Apps: React.FC<AppsProps> = ({ organizationId, roleIds = [] }) => {
   return (
     <DsMultiSelect
       id="Apps"
-      label="Select Apps"
+      label="Apps"
       placeholder="Select Apps"
       options={appOptions ?? []}
       selectedOptions={selectedApps ?? []}

@@ -17,7 +17,6 @@ interface OrganizationUnitCellProps {
 const OrganizationUnitCell: React.FC<OrganizationUnitCellProps> = ({ rowId, units }) => {
   const contextId = `organizationUnits_${rowId}_remaining`;
 
-  const containerRef = useRef<HTMLDivElement>(null);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const hiddenUnits = useMemo(() => units.slice(1), [units]);
@@ -63,21 +62,19 @@ const OrganizationUnitCell: React.FC<OrganizationUnitCellProps> = ({ rowId, unit
   const openRemainingUnits = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation();
 
-    const container = containerRef.current;
-
-    if (!container || hiddenUnits.length === 0) return;
+    if (hiddenUnits.length === 0) return;
 
     cancelPopupClose();
-    const width = 320;
+    const width = 350;
 
     closeAllContext();
 
-    displayContext(event, contextId, "vertical", "right", `${width}px`, undefined, container);
+    displayContext(event, contextId, "horizontal", "left", `${width}px`);
   };
 
   return (
     <>
-      <div ref={containerRef} className={styles.organizationUnitSummary}>
+      <div className={styles.organizationUnitSummary}>
         {units.length === 0 ? (
           "-"
         ) : (

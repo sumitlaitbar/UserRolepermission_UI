@@ -169,7 +169,6 @@ const CheckBoxPopup = ({
       id: "default",
       header: "IsDefault Visible",
       accessor: "organizationUnitId",
-      align: "center",
       className: styles.detailCheckboxColumn,
       cellRenderer: (_value, nestedRow) => {
         const location = nestedRow as LocationRow;
@@ -198,7 +197,6 @@ const CheckBoxPopup = ({
       id: "profileVisible",
       header: "IsProfile Visible",
       accessor: "organizationUnitId",
-      align: "center",
       className: styles.detailCheckboxColumn,
       cellRenderer: (_value, nestedRow) => {
         const location = nestedRow as LocationRow;

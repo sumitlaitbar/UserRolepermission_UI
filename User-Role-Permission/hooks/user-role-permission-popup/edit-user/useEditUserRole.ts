@@ -732,6 +732,73 @@
       onClose();
     }, [onClose]);  
 
+    const handleDeleteSourceRow = useCallback(
+      async (rowId: string) => {
+        const row = appRows.find((item) => item.rowId === rowId);
+
+        if (!row || row.isDraft || row.roleId === null) {
+          return;
+        }
+
+        if (isDirty) {
+          const message = "Submit or discard your pending changes before deleting a saved row.";
+          setErrorMessage(message);
+          showToaster(USER_ROLE_PERMISSION_TOASTER_ID, {
+            message,
+            type: "error",
+            position: "top",
+            duration: 3000,
+          });
+          return;
+        }
+
+        try {
+          setIsSaving(true);
+          setErrorMessage("");
+
+          // PATCH sync deactivates saved assignments omitted for the role being synced.
+          const payload: UpdateUserRoleRequest = {
+            userId,
+            roleIdsToSync: [row.roleId],
+            assignments: [],
+          };
+          const response = await updateUserRoles(userId, payload);
+
+          if (!response.success) {
+            throw new Error(response.message || "Unable to deactivate this row's assignments.");
+          }
+
+          showToaster(USER_ROLE_PERMISSION_TOASTER_ID, {
+            message: "User assignments deactivated successfully.",
+            type: "success",
+            position: "top",
+          });
+
+          await onRefresh();
+          handlePopupClose();
+        } catch (error) {
+          const message =
+            error instanceof Error ? error.message : "Unable to deactivate this row's assignments.";
+          setErrorMessage(message);
+          showToaster(USER_ROLE_PERMISSION_TOASTER_ID, {
+            message,
+            type: "error",
+            position: "top",
+            duration: 3000,
+          });
+        } finally {
+          setIsSaving(false);
+        }
+      },
+      [
+        appRows,
+        handlePopupClose,
+        isDirty,
+        onRefresh,
+        userId,
+      ]
+    );
+
     const handleRequestClose =useCallback(()=>{
       if(isDirty){
         setShowUnsavedPopup(true);
@@ -833,6 +900,7 @@
 
     handlePopupClose,
     handleRemoveDraft,
+    handleDeleteSourceRow,
     handleAddRow,
     handleDraftAppChange,
     handleCheckboxChange,

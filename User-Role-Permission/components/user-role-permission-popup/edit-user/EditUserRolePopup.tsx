@@ -49,6 +49,7 @@ const EditUserRolePopup = ({
 
     // handler
     handleRemoveDraft,
+    handleDeleteSourceRow,
     handleAddRow,
     handleDraftAppChange,
     handleCheckboxChange,
@@ -104,7 +105,7 @@ const EditUserRolePopup = ({
           <p>{`userId:${userId}`}</p>
           <div className={style.editContent}>
             {isPopupLoading ? (
-              <Loader type="trail" isPageLoader label="Loading..." />
+              <Loader type="trail" isPageLoader label="Loading..." className={style.loader} />
             ) : (
               <EditUserRoleTable
                 userId={userId}
@@ -121,6 +122,8 @@ const EditUserRolePopup = ({
                 onAddRow={handleAddRow}
                 onDraftAppChange={handleDraftAppChange}
                 onRemoveDraft={handleRemoveDraft}
+                onDeleteSourceRow={handleDeleteSourceRow}
+                isSaving={isSaving}
               />
             )}
           </div>

@@ -2,7 +2,6 @@
 "use client";
 
 import {
-  FormEvent,
   useCallback,
   useEffect,
   useRef,
@@ -11,16 +10,14 @@ import {
 
 import type {
   Dispatch,
+  FormEvent,
   MutableRefObject,
   SetStateAction,
 } from "react";
 
 import { DsSelectOption } from "@/lib/Elements/DsComponents/DsSelect/DsSingleSelect";
-
 import { getAllusers } from "@/User-Role-Permission/services/permission-table/UserDataService";
-
 import { mapUsersToOptions } from "@/User-Role-Permission/utils/add-user/addUserRole.helpers";
-
 import {
   SEARCH_DEBOUNCE,
   SEARCH_MIN_LENGTH,
@@ -28,22 +25,19 @@ import {
 } from "@/User-Role-Permission/constants/addUserConstant";
 
 import { getUsers } from "@/User-Role-Permission/services/search-by-user/searchUserService";
-
 import type { UserCache } from "@/User-Role-Permission/types/add-user/addUserRole.types";
-
-import {
-  getUserRoles,
-  updateUserRoles,
-} from "@/User-Role-Permission/services/user-role-permission-popup/edit-user/edituserService";
-
 import type { UserRoleApiResponse } from "@/User-Role-Permission/types/type";
+import { copyUserRoles } from "@/User-Role-Permission/services/copyfrom-popup/copyFromService";
 
-import type {
-  UpdateUserRoleRequest,
-  UpdateUserRoleAssignmentRequest,
-} from "@/User-Role-Permission/types/edit-user/editUserRole.types";
-
-
+export interface CopyUserRolesApiResponse {
+  success: boolean;
+  message?: string;
+}
+    
+export  interface CopyUserRolesPayload {
+  sourceUserId: number;
+  destinationUserIds: number[];
+}
 const useCopyFrom = (
   selectedOrganizationId: number | undefined,
   onClose: () => void
@@ -63,7 +57,7 @@ const useCopyFrom = (
     useState<DsSelectOption[]>([]);
 
   const [selectedCopyToUsers, setSelectedCopyToUsers] =
-    useState<DsSelectOption | undefined>();
+    useState<DsSelectOption[] | undefined>();
 
 
   // --------------------------------------------------
@@ -78,11 +72,8 @@ const useCopyFrom = (
   // --------------------------------------------------
 
   const fromTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
   const toTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
   const fromRequestId = useRef(0);
-
   const toRequestId = useRef(0);
 
 
@@ -118,30 +109,21 @@ const useCopyFrom = (
         options,
       };
 
-      setCopyFromUserOption(options);
-
+      setCopyFromUserOption(options)
       setCopyToUserOption(options);
 
     } catch (error) {
 
       console.error("Failed to fetch users:", error);
-
       setCopyFromUserOption([]);
-
       setCopyToUserOption([]);
-
       setSelectedCopyFromUsers(undefined);
-
       setSelectedCopyToUsers(undefined);
 
     }
 
   }, [selectedOrganizationId]);
 
-
-  // --------------------------------------------------
-  // Common search function
-  // --------------------------------------------------
 
   const searchUsers = useCallback(
     async (
@@ -163,13 +145,10 @@ const useCopyFrom = (
         const options = mapUsersToOptions(response.items ?? []);
 
         setOptions(options);
-
+        
       } catch (error) {
-
         if (requestId === currentRequestId.current) {
-
           console.error("User search failed:", error);
-
           setOptions([]);
 
         }
@@ -181,9 +160,7 @@ const useCopyFrom = (
   );
 
 
-  // --------------------------------------------------
-  // FROM dropdown search
-  // --------------------------------------------------
+
 
   const handleCopyFromSearch = useCallback(
     (e: FormEvent<HTMLElement>) => {
@@ -223,9 +200,6 @@ const useCopyFrom = (
   );
 
 
-  // --------------------------------------------------
-  // TO dropdown search
-  // --------------------------------------------------
 
   const handleCopyToSearch = useCallback(
     (e: FormEvent<HTMLElement>) => {
@@ -282,255 +256,66 @@ const useCopyFrom = (
       }
 
       fromRequestId.current++;
-
       toRequestId.current++;
 
     };
 
   }, []);
 
-
-  // --------------------------------------------------
-  // Fetch ALL source user's assignments when FROM changes
-  // --------------------------------------------------
-
-  const sourceUserId = Number(selectedCopyFromUsers?.value);
-
-  const sourceUserAssignedRoles = useCallback(async () => {
-
-    if (!Number.isFinite(sourceUserId) || sourceUserId <= 0) {
-
-      setCopySourceAssignment([]);
-
-      return;
-    }
-
-    try {
-
-      const userRoles: UserRoleApiResponse[] =  await getUserRoles(sourceUserId);
-
-      // Keep ALL records. Do not filter by status.
-      setCopySourceAssignment(userRoles ?? []);
-
-      console.log("All source user assignments:", userRoles);
-
-    } catch (error) {
-
-      console.error(
-        "Failed to fetch source user roles:",
-        error
-      );
-
-      setCopySourceAssignment([]);
-
-    }
-
-  }, [sourceUserId]);
-
-
-  useEffect(() => {
-
-    sourceUserAssignedRoles();
-
-  }, [sourceUserAssignedRoles]);
-
-
-  // --------------------------------------------------
-  // COPY FROM: Main function
-  // --------------------------------------------------
-
-  const handleCopy = useCallback(async (): Promise<boolean> => {
-
+  const handleCopy = useCallback(async (): Promise<CopyUserRolesApiResponse> => {
     const sourceUserId = Number(selectedCopyFromUsers?.value);
+    const destinationUserIds = (selectedCopyToUsers ?? [])
+      .map((user) => Number(user.value))
+      .filter((id) => Number.isInteger(id) && id > 0);
 
-    const destinationUserId = Number(selectedCopyToUsers?.value);
-
-    // Validate selected users.
     if (
-      !Number.isFinite(sourceUserId) ||
+      !Number.isInteger(sourceUserId) ||
       sourceUserId <= 0 ||
-      !Number.isFinite(destinationUserId) ||
-      destinationUserId <= 0
+      destinationUserIds.length === 0 ||
+      destinationUserIds.includes(sourceUserId)
     ) {
-
-      return false;
-    }
-
-    // Source and destination must be different.
-    if (sourceUserId === destinationUserId) {
-      return false;
+      return {
+        success: false,
+        message: "Select a source user and at least one different destination user.",
+      };
     }
 
     try {
-
       setIsCopying(true);
-
-      // STEP 1: Fetch ALL source user assignments.
-      // No ACTV / INACT filtering.
-
-      const sourceAssignments: UserRoleApiResponse[] =  await getUserRoles(sourceUserId);
-
-
-      // Keep source assignment state updated.
-      setCopySourceAssignment(sourceAssignments ?? []);
-
-
-      if (!sourceAssignments || sourceAssignments.length === 0) {
-
-        console.warn("Source user has no role assignments.");
-
-        return false;
-      }
-
-
-      // STEP 2: Get unique RoleIds from ALL source records.
-
-      const roleIdsToSync = [
-        ...new Set(
-          sourceAssignments.map(
-            (item) => Number(item.roleId)
-          )
-        ),
-      ].filter(
-        (roleId) =>
-          Number.isInteger(roleId) && roleId > 0
-      );
-
-
-      if (roleIdsToSync.length === 0) {
-
-        console.warn("No valid RoleIds found in source assignments.");
-
-        return false;
-      }
-
-
-      // STEP 3: Build assignments from ALL source records.
-      // Ignore source status.
-      // One assignment per RoleId + OrganizationUnitId.
-
-      const assignments: UpdateUserRoleAssignmentRequest[] = [];
-
-      const addedKeys = new Set<string>();
-
-
-      sourceAssignments.forEach((source) => {
-
-        const roleId = Number(source.roleId);
-
-        const organizationUnitId =
-          Number(source.organizationUnitId);
-
-
-        if (
-          !Number.isInteger(roleId) ||
-          roleId <= 0 ||
-          !Number.isInteger(organizationUnitId) ||
-          organizationUnitId <= 0
-        ) {
-          return;
-        }
-
-
-        const key = `${roleId}:${organizationUnitId}`;
-
-
-        // Prevent duplicate RoleId + Location combinations.
-        if (addedKeys.has(key)) return;
-
-        addedKeys.add(key);
-
-
-        assignments.push({
-          userRoleId: null,
-          roleId,
-          organizationUnitId,
-          // Copy flags from source.
-          isDefault: Number(source.isDefault) === 1,
-
-          isProfileVisible:
-            Number(source.isProfileVisible) === 1,
-
-        });
-
-      });
-
-
-      if (assignments.length === 0) {
-
-        console.warn("No valid assignments found.");
-
-        return false;
-      }
-
-
-      // STEP 4: Prepare PATCH payload.
-
-      const payload: UpdateUserRoleRequest = {
-        userId: destinationUserId,
-        roleIdsToSync,
-        assignments,
-
+      const payload: CopyUserRolesPayload = {
+        sourceUserId,
+        destinationUserIds,
       };
 
-
-      
-
-      console.log(
-        "Source user assignments:",
-        sourceAssignments
-      );
-
-      console.log(
-        "Copy From PATCH payload:",
-        payload
-      );
-
-
-      // STEP 5: Call existing PATCH API.
-
-      const response = await updateUserRoles(
-        destinationUserId,
-        payload
-      );
-
-
-      console.log(
-        "Copy From PATCH response:",
-        response
-      );
-
+      const response: CopyUserRolesApiResponse = await copyUserRoles(payload);
 
       if (!response.success) {
-
-        throw new Error(
-          response.message || "Unable to copy user roles."
-        );
-
+        throw new Error(response.message || "Unable to copy user roles.");
       }
-      return true;
 
+      setSelectedCopyFromUsers(undefined);
+      setSelectedCopyToUsers([]);
+      setCopyFromUserOption([]);
+      setCopyToUserOption([]);
+
+      return {
+        success: true,
+        message: response.message,
+      };
     } catch (error) {
-
-      console.error("Copy From failed:", error);
-
-      return false;
-
+      return {
+        success: false,
+        message: error instanceof Error ? error.message : "Failed to copy user roles.",
+      };
     } finally {
-
       setIsCopying(false);
-
     }
-
   }, [
     selectedCopyFromUsers,
     selectedCopyToUsers,
   ]);
 
-
-  // --------------------------------------------------
-  // Close popup and clear state
-  // --------------------------------------------------
+ 
 
   const handlePopupClose = useCallback(() => {
 
@@ -547,52 +332,31 @@ const useCopyFrom = (
     toRequestId.current++;
 
     setCopyFromUserOption([]);
-
     setCopyToUserOption([]);
-
     setSelectedCopyFromUsers(undefined);
-
     setSelectedCopyToUsers(undefined);
-
     setCopySourceAssignment([]);
-
     setIsCopying(false);
-
     onClose();
 
   }, [onClose]);
 
 
-  // --------------------------------------------------
-  // Return
-  // --------------------------------------------------
 
   return {
 
     copyFromUserOption,
-
     selectedCopyFromUsers,
-
     copyToUserOption,
-
     selectedCopyToUsers,
-
     copySourceAssignment,
-
     setSelectedCopyFromUsers,
-
     setSelectedCopyToUsers,
-
     fetchAllUsers,
-
     handleCopyFromSearch,
-
     handleCopyToSearch,
-
     handleCopy,
-
     isCopying,
-
     handlePopupClose,
 
   };

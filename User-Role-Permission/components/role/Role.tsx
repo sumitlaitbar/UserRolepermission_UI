@@ -50,12 +50,10 @@ const Role: React.FC<RoleProps> = ({ organizationId, appIds = [] }) => {
 
         if (selectedAppIds.length > 0) {
           // Applications selected: fetch only their roles
-          console.log("Fetching roles for AppIds:", selectedAppIds);
 
           data = await getRolesByApps(organizationId, selectedAppIds);
         } else {
           // No applications selected: fetch all organization roles
-          console.log("Fetching all organization roles:", organizationId);
 
           data = await getRoles(organizationId);
         }
@@ -67,7 +65,6 @@ const Role: React.FC<RoleProps> = ({ organizationId, appIds = [] }) => {
           value: role.roleIds.map(String).join(","),
         }));
 
-        console.log("roles", options);
         setRoleOptions(options);
         setSelectedRoles((current) =>
           current.filter((selected) => {

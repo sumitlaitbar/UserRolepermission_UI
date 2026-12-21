@@ -239,9 +239,6 @@
             throw new Error("Unable to load apps without a selected organization.");
           }
           const assignments = await getUserRoles(userId);
-
-          console.log("user Roles",assignments)
-
           const selectedRoleIds = selectedRoles?.flatMap((role)=> 
             String(role.value)
             .split(",")

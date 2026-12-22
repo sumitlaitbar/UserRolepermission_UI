@@ -158,6 +158,12 @@ const AddUserRolePopup = ({ isOpen, onClose, onRefresh }: AddUserRolePopupProps)
                 setSelectOptions={setAddSelectedUsers ?? []}
                 onChange={handleUserSearch}
               />
+              {/* {addUserOptions.length === 0 ? (
+                  <div role="status" style={{ padding: "0.425em 0.625em", opacity: 0.7 }}>
+                    No users found
+                  </div>
+                ) : undefined} */}
+              {/* </DsMultiSelect> */}
             </div>
 
             <div className={styles.addSingleSelectField}>

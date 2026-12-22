@@ -20,7 +20,7 @@ const SearchUser = () => {
           containerClasses={style.fullWidthSearch}
           onSearch={setSearchedUsers}
           onClear={() => setSearchedUsers("")}
-          disable={!organizationId}
+          disable={organizationId === undefined}
         />
       </div>
     </div>

@@ -7,6 +7,7 @@ import {
 import { useCallback, useEffect, useState } from "react";
 import useOrganizationId from "../useOrganizationId";
 import { getUsers } from "@/User-Role-Permission/services/search-by-user/searchUserService";
+import { SEARCH_MIN_LENGTH } from "@/User-Role-Permission/constants/addUserConstant";
 
 const useUserData = () => {
   const organizationId = useOrganizationId();
@@ -121,17 +122,37 @@ const useUserData = () => {
     let isMounted = true;
 
     const fetchUsers = async () => {
+      const searchTerm = searchedUsers.trim();
+
+      const roleIds = selectedRoles.flatMap((role) =>
+        String(role.value).split(",").filter(Boolean)
+      );
+
+      const appIds = selectedApps.flatMap(
+        (app) => String(app.value).split(",").filter(Boolean)
+        // .map((value) => value.split("-")[0])
+      );
+
       try {
         if (organizationId === undefined) {
           setUsers([]);
           setTotalCount(0);
           return;
         }
+
+        if (searchTerm.length > 0 && searchTerm.length <= SEARCH_MIN_LENGTH) {
+          setIsLoading(false);
+          return;
+        }
+
         setIsLoading(true);
 
-        if (searchedUsers && searchedUsers.trim() !== "") {
+        if (searchTerm.length >= SEARCH_MIN_LENGTH) {
           const response = await getUsers({
-            searchTerm: searchedUsers.trim(),
+            searchTerm,
+            organizationId: organizationId,
+            roleIds,
+            appIds,
           });
 
           if (isMounted) {
@@ -140,18 +161,8 @@ const useUserData = () => {
           }
           return;
         }
-
-        const roleIds = selectedRoles.flatMap((role) =>
-          String(role.value).split(",").filter(Boolean)
-        );
-
-        const appIds = selectedApps.flatMap(
-          (app) => String(app.value).split(",").filter(Boolean)
-          // .map((value) => value.split("-")[0])
-        );
-
         const response = await getAllusers({
-          organizationId: organizationId ? String(organizationId) : undefined,
+          organizationId: organizationId,
           roleIds,
           appIds,
           pageNumber: page,

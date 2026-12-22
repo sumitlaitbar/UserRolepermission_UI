@@ -22,6 +22,7 @@ const Organization = () => {
       try {
         const data = await getOrganizations();
         const organization = data ?? [];
+
         const options: DsSelectOption[] = organization.map((org) => ({
           value: String(org.organizationId),
           label: org.organizationName,

@@ -18,6 +18,7 @@ import { addUserRoles } from "@/User-Role-Permission/services/user-role-permissi
 import { USER_ROLE_PERMISSION_TOASTER_ID } from "@/User-Role-Permission/constants/toaster";
 import { RoleAppResponse } from "@/User-Role-Permission/types/type";
 import { getUsers } from "@/User-Role-Permission/services/search-by-user/searchUserService";
+import { error } from "console";
 
 export const useAddUserRole = (
   organizationId: number | undefined,
@@ -26,6 +27,8 @@ export const useAddUserRole = (
 ) => {
   const searchRequestId = useRef(0);
   const nextAssignmentId = useRef(1);
+      
+     const searchController = useRef<AbortController | null>(null);
   
       const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
        // Cache the first 300 users.
@@ -57,7 +60,7 @@ export const useAddUserRole = (
        // Used only to reset the User dropdown after successful submission.
        const [userSelectKey, setUserSelectKey] = useState(0);
        const [editingRowId, setEditingRowId] = useState<number | null>(null);
-
+    
 
     const handleEditRow = useCallback((rowId: number) => {
            setEditingRowId(rowId);
@@ -206,8 +209,9 @@ export const useAddUserRole = (
     }
 
     try {
-      // No organizationId is sent.
+      
       const response = await getAllusers({
+        organizationId: organizationId,
         pageNumber: 1,
         pageSize: USER_PAGE_SIZE,
         status: "ACTV",
@@ -226,33 +230,43 @@ export const useAddUserRole = (
 
       throw new Error(`Failed to fetch users: ${error}`);
     }
-  }, []);
+  }, [organizationId]);
 
   // USER SEARCH
   const handleUserSearch = useCallback((e: React.FormEvent<HTMLElement>) => {
     const searchTerm = (e.target as HTMLInputElement).value.trim();
-
+   
     // Cancel the previous pending search.
     if (searchTimer.current) {
       clearTimeout(searchTimer.current);
       searchTimer.current = null;
     }
 
+    searchController.current?.abort(); // Abort any previous request`
+    searchController.current=null;
+    
+
     // Invalidate previous API requests.
     const currentRequestId = ++searchRequestId.current;
 
     // Restore cached users for empty or one-character searches.
-    if (searchTerm.length < SEARCH_MIN_LENGTH) {
+    if (searchTerm.length <= SEARCH_MIN_LENGTH) {
       setAddUserOptions(usersCache.current?.options ?? []);
       return;
     }
 
     // Search the API after the debounce delay.
     searchTimer.current = setTimeout(async () => {
+
+      const controller = new AbortController();
+      searchController.current = controller;
+
       try {
-        // No organizationId is sent.
+   
         const response = await getUsers({
-          searchTerm,
+          searchTerm,  
+          organizationId: organizationId ,
+          signal: controller.signal,
         });
 
         // Ignore outdated responses.
@@ -263,14 +277,33 @@ export const useAddUserRole = (
         const userOptions = mapUsersToOptions(response.items ?? []);
   
         setAddUserOptions(userOptions);
-      } catch{
+      } catch(error) {
+         if(error instanceof Error && error.name === "AbortError"){
+          return;
+         }
+
         if (currentRequestId === searchRequestId.current) {
                 setAddSelectedUsers(undefined);
                 return;
         }   
       }
+      finally {
+        if(searchController.current === controller){
+        searchController.current = null;  
+        }
+      }
     }, SEARCH_DEBOUNCE);
-  }, []);
+  }, [organizationId]);
+
+  useEffect(() => {
+  return () => {
+    if (searchTimer.current) {
+      clearTimeout(searchTimer.current);
+    }
+
+    searchController.current?.abort();
+  };
+}, []);
 
   // ROLE CHANGE - FETCH APPS
   const handleRoleChange =  useCallback(async(selectedRole: DsSelectOption | undefined) => {

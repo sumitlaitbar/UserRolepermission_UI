@@ -2,20 +2,34 @@
 import { BASE_URL } from "@/User-Role-Permission/constants/env";
  interface GetSearchedUsers{
   searchTerm: string;
+  organizationId: string | number | undefined;
+  signal?: AbortSignal;
+  roleIds?: (string | number)[];
+  appIds?: (string | number)[];
+
 
  }
 export const getUsers = async (filters:GetSearchedUsers) => {   
 
   const url = `${BASE_URL}/api/users`;
 
+  if (!filters.searchTerm || filters.searchTerm.trim().length === 0 && !filters.organizationId) {
+    return [];
+  }
   const response = await fetch(url, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       Accept: "application/json",
     },
+
+    signal: filters.signal,
+
     body: JSON.stringify({
-      searchTerm: filters.searchTerm,
+      searchTerm: filters.searchTerm.trim(),
+      organizationId: filters.organizationId,
+      roleIds: filters.roleIds,
+      appIds: filters.appIds,
       status:"ACTV",
       pageNumber: 1,
       pageSize: 300,

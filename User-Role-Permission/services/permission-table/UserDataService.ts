@@ -10,14 +10,17 @@
     pageSize?: number;
   
   }
+  
+  const PAGE_SIZE_DEFAULT = 100;
 
   export const getAllusers = async (
     filters: GetAllUsers = {}
   ) => {
-      const PAGE_SIZE_DEFAULT = 100;
-        
+    
+    if(!filters.organizationId){
+      return [];
+    }
       const url = `${BASE_URL}/api/users`;
-
       const response = await fetch(url, {
         method: "POST",
         headers: {

@@ -1,16 +1,15 @@
-import DsElLayout from "@/lib/Elements/ERPComponents/DsElLayout/DsElLayout";
 import { UserRolePermissionPage } from "@/User-Role-Permission/components/UserRolePermissionPage";
 import { UserRolePermissionContextProvider } from "@/User-Role-Permission/context/UserRolePermissionContext";
-
+import { ElLayoutProvider } from "@/lib/Elements/ERPComponents/DsElLayout/DsElLayoutContext";
 const Home = () => {
   return (
-    <DsElLayout applicationName="User Role Permission" hasNavigation>
+    <ElLayoutProvider applicationName="User Role Permission" applicationVersion="1.0.0">
       <div className="UserRolePermissionUI">
         <UserRolePermissionContextProvider>
           <UserRolePermissionPage />
         </UserRolePermissionContextProvider>
       </div>
-    </DsElLayout>
+    </ElLayoutProvider>
   );
 };
 

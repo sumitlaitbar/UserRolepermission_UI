@@ -7,87 +7,79 @@ export interface AppServiceApiResponse {
   appName: string;
 }
 
-export const  getApps = async (
-  organizationId: number | undefined,
-  roleIds : string[] = []
-): Promise<AppServiceApiResponse[]> => {
+const normalizeRoleIds = (roleIds:(string | number)[]): number[] => {
+    if(!Array.isArray(roleIds)) return[];
+    if(roleIds === undefined || roleIds === null) return [];
 
-    const UniqueRoleIds = [
-      ...new Set(
-        roleIds
-           .flatMap((roleId)=>String(roleId).split(","))
-          .map((id)=>id.trim())
+     return [
+      ... new Set(
+        String(roleIds)
+          .split(",")
+          .map((id) => id.trim())
+          .map(Number)
+          .filter((id) => Number.isFinite(id) && id > 0)
           .filter(Boolean)
-      ),
-    ]
-    
-    if(organizationId===undefined)return[];
+      )
+     ]
+};
+  
 
-    const response = await fetch(
-      `${BASE_URL}/api/apps`,
-      {
+const postRequest = async<T,>(url:string,reuqestBody:unknown):Promise<T> =>{
+    
+     const response = await fetch(url,{
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body:JSON.stringify({
-          organizationId:organizationId,
-          roleIds:UniqueRoleIds
-        })
+        body:JSON.stringify(reuqestBody)
+      })
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! Status: ${response.status}`);
       }
-    );
 
-    if (!response.ok) {
-      throw new Error(`HTTP error! Status: ${response.status}`);
-    }
+      const data: T = await response.json();
+
+    return data;
+}  
+
+export const  getApps = async (
+  organizationId: number | undefined,
+  roleIds : number[] 
+): Promise<AppServiceApiResponse[]> => {
+
+ 
+ if(organizationId===undefined)return[];
+
+  const uniqueRoleIds = normalizeRoleIds(roleIds)
+  const url=  `${BASE_URL}/api/apps`;
   
-    const data = await response.json()
-
-    return data ?? [];
+   return postRequest<AppServiceApiResponse[]>(url,
+    {
+      organizationId,
+      roleIds:uniqueRoleIds
+    })
+  
 };
-
-
 
 export const getAppsByRoleIds = async (
   organizationId: number,
   roleIds: number[]
 ): Promise<RoleAppResponse[]> => {
+  
+  const uniqueRoleIds = normalizeRoleIds(roleIds)
 
-  const uniqueRoleIds = [
-    ...new Set(
-      roleIds
-        .map(Number)
-        .filter((id) => Number.isFinite(id) && id > 0)
-    ),
-  ];
-
-  if (uniqueRoleIds.length === 0) {
+  if (organizationId===undefined || uniqueRoleIds.length === 0) {
     return [];
   }
-
   const url = `${BASE_URL}/api/Roles/Apps`;
+    
+   return postRequest<RoleAppResponse[]>(url,
+    {
+      organizationId,
+      roleIds:uniqueRoleIds
+    })
 
 
-  const response = await fetch(url, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      organizationId: organizationId,
-      roleIds: uniqueRoleIds,
-    }),
-  });
-
-
-  if (!response.ok) {
-    throw new Error(
-      `Failed to fetch apps for selected roles. Status: ${response.status}`
-    );
-  }
-
-  const data : RoleAppResponse[] = await response.json();
-
-  return data ?? [];
 };
   

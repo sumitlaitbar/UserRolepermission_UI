@@ -8,8 +8,6 @@ import { ConstantsProvider } from "@/lib/Common/constants-generation/ui/utils";
 import { ThemeContextProvider } from "@/lib/Elements/DsThemeProvider/DsThemeContext";
 import { ThemeSync } from "@/lib/Elements/DsThemeProvider/DsThemeSyncer";
 
-export const dynamic = "force-dynamic";
-
 // eslint-disable-next-line @typescript-eslint/naming-convention
 export default async function RootLayout({
   children,
@@ -37,7 +35,6 @@ export default async function RootLayout({
               style={{ "--font-Open-sans": openSans.style.fontFamily } as React.CSSProperties}
             >
               {children}
-              <div className="contexts" />
             </body>
           </html>
         </ThemeSync>

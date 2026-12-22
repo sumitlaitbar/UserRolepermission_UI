@@ -14,8 +14,8 @@ interface RoleProps {
   organizationId: number | undefined;
   appIds?: string[];
 }
-
-const Role: React.FC<RoleProps> = ({ organizationId, appIds = [] }) => {
+const EMPTY_APP_IDS: string[] = [];
+const Role: React.FC<RoleProps> = ({ organizationId, appIds = EMPTY_APP_IDS }) => {
   const { context, ActionContext } = useUserRolePermissionContext();
 
   const { roleOptions, selectedRoles } = context;

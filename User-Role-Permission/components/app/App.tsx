@@ -11,7 +11,8 @@ interface AppsProps {
   organizationId: number | undefined;
   roleIds?: string[];
 }
-const Apps: React.FC<AppsProps> = ({ organizationId, roleIds = [] }) => {
+const EMPTY_ROLE_IDS: string[] = [];
+const Apps: React.FC<AppsProps> = ({ organizationId, roleIds = EMPTY_ROLE_IDS }) => {
   const { context, ActionContext } = useUserRolePermissionContext();
 
   const { appOptions, selectedApps } = context;
@@ -35,7 +36,7 @@ const Apps: React.FC<AppsProps> = ({ organizationId, roleIds = [] }) => {
       }
 
       try {
-        const data = await getApps(organizationId, roleIds);
+        const data = await getApps(organizationId, roleIds.map(Number));
         const Apps = data ?? [];
         if (!isActive) return;
 

@@ -76,6 +76,9 @@ const useCopyFrom = (
   const fromRequestId = useRef(0);
   const toRequestId = useRef(0);
 
+ const fromController = useRef<AbortController | null>(null);
+  const toController = useRef<AbortController | null>(null);
+
 
   // --------------------------------------------------
   // Copy state
@@ -98,6 +101,7 @@ const useCopyFrom = (
     try {
 
       const response = await getAllusers({
+        organizationId:   selectedOrganizationId ,
         pageNumber: 1,
         pageSize: USER_PAGE_SIZE,
         status: "ACTV",
@@ -130,25 +134,30 @@ const useCopyFrom = (
       searchTerm: string,
       requestId: number,
       currentRequestId: MutableRefObject<number>,
-      setOptions: Dispatch<SetStateAction<DsSelectOption[]>>
+      setOptions: Dispatch<SetStateAction<DsSelectOption[]>>,
+      controller: AbortController
     ) => {
 
       try {
 
         const response = await getUsers({
           searchTerm,
+          organizationId: selectedOrganizationId ,
+          signal: controller.signal,
         });
 
         // Ignore outdated API responses.
         if (requestId !== currentRequestId.current) return;
 
-        const options = mapUsersToOptions(response.items ?? []);
+        const options = mapUsersToOptions(response.items ?? "No matching record found");
 
         setOptions(options);
         
       } catch (error) {
+        if(error instanceof Error && error.name === "AbortError"){
+            throw new Error("Search aborted");
+        }
         if (requestId === currentRequestId.current) {
-          console.error("User search failed:", error);
           setOptions([]);
 
         }
@@ -156,7 +165,7 @@ const useCopyFrom = (
       }
 
     },
-    []
+    [selectedOrganizationId]
   );
 
 
@@ -173,9 +182,13 @@ const useCopyFrom = (
         clearTimeout(fromTimer.current);
       }
 
+      fromController.current?.abort();
+      fromController.current= null;
+
+
       const requestId = ++fromRequestId.current;
 
-      if (searchTerm.length < SEARCH_MIN_LENGTH) {
+      if (searchTerm.length <= SEARCH_MIN_LENGTH) {
 
         setCopyFromUserOption(
           usersCache.current?.options ?? []
@@ -186,11 +199,16 @@ const useCopyFrom = (
 
       fromTimer.current = setTimeout(() => {
 
+        const controller = new AbortController();
+        fromController.current = controller;
+
         searchUsers(
           searchTerm,
           requestId,
           fromRequestId,
-          setCopyFromUserOption
+          setCopyFromUserOption,
+          controller
+
         );
 
       }, SEARCH_DEBOUNCE);
@@ -212,9 +230,12 @@ const useCopyFrom = (
         clearTimeout(toTimer.current);
       }
 
+      toController.current?.abort();
+      toController.current= null;
+
       const requestId = ++toRequestId.current;
 
-      if (searchTerm.length < SEARCH_MIN_LENGTH) {
+      if (searchTerm.length <= SEARCH_MIN_LENGTH) {
 
         setCopyToUserOption(
           usersCache.current?.options ?? []
@@ -224,12 +245,17 @@ const useCopyFrom = (
       }
 
       toTimer.current = setTimeout(() => {
+         
+        const controller = new AbortController();
+
+        toController.current = controller;
 
         searchUsers(
           searchTerm,
           requestId,
           toRequestId,
-          setCopyToUserOption
+          setCopyToUserOption,
+          controller
         );
 
       }, SEARCH_DEBOUNCE);
@@ -254,6 +280,12 @@ const useCopyFrom = (
       if (toTimer.current) {
         clearTimeout(toTimer.current);
       }
+
+      fromController.current?.abort();
+      fromController.current = null;
+
+      toController.current?.abort();
+      toController.current = null;
 
       fromRequestId.current++;
       toRequestId.current++;
@@ -326,6 +358,12 @@ const useCopyFrom = (
     if (toTimer.current) {
       clearTimeout(toTimer.current);
     }
+
+    fromController.current?.abort();
+    fromController.current = null;
+
+    toController.current?.abort();
+    toController.current = null;
 
     fromRequestId.current++;
 

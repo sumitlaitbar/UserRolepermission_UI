@@ -329,14 +329,8 @@ const EditUserRoleTable = ({
           if (hasSelectedLocations) {
             editButtonTitle = canEdit ? "Edit" : "Select an app before editing";
           }
-          const canAdd = hasAvailableApps && (!current.isDraft || current.appId !== null);
-          let addButtonTitle = "No more apps available";
-
-          if (hasAvailableApps && current.isDraft && current.appId === null) {
-            addButtonTitle = "Select an app before adding another row";
-          } else if (hasAvailableApps) {
-            addButtonTitle = "Add";
-          }
+          const canAdd = hasAvailableApps;
+          const addButtonTitle = hasAvailableApps ? "Add" : "No more apps available";
 
           return (
             <div className={styles.tableActions}>

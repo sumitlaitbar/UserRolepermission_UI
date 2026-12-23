@@ -82,7 +82,7 @@ const UserData = () => {
   return (
     <>
       {isLoading ? (
-        <Loader type="trail" label="Loading..." isPageLoader className={styles.loader} />
+        <Loader type="trail" label="Loading..." isPageLoader />
       ) : (
         <TableData
           data={tableData}

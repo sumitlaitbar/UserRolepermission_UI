@@ -29,6 +29,7 @@ const Role: React.FC<RoleProps> = ({ organizationId, appIds = EMPTY_APP_IDS }) =
 
   useEffect(() => {
     let isActive = true;
+
     const organizationChanged = previousOrganizationIdRef.current !== organizationId;
     previousOrganizationIdRef.current = organizationId;
 
@@ -66,6 +67,7 @@ const Role: React.FC<RoleProps> = ({ organizationId, appIds = EMPTY_APP_IDS }) =
         }));
 
         setRoleOptions(options);
+
         setSelectedRoles((current) =>
           current.filter((selected) => {
             const selectedRoleIds = new Set(
@@ -82,9 +84,7 @@ const Role: React.FC<RoleProps> = ({ organizationId, appIds = EMPTY_APP_IDS }) =
             );
           })
         );
-      } catch (error) {
-        console.error("Error fetching roles:", error);
-
+      } catch {
         if (!isActive) return;
 
         setRoleOptions([]);

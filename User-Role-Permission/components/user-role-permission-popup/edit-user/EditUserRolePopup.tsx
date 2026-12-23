@@ -105,7 +105,7 @@ const EditUserRolePopup = ({
           <p>{`userId:${userId}`}</p>
           <div className={style.editContent}>
             {isPopupLoading ? (
-              <Loader type="trail" isPageLoader label="Loading..." className={style.loader} />
+              <Loader type="trail" isPageLoader label="Loading..." />
             ) : (
               <EditUserRoleTable
                 userId={userId}

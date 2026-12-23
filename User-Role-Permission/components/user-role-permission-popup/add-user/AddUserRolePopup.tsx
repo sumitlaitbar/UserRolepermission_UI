@@ -33,6 +33,7 @@ const AddUserRolePopup = ({ isOpen, onClose, onRefresh }: AddUserRolePopupProps)
     searchRequestId,
 
     addUserOptions,
+    setAddUserOptions,
 
     addSelectedUsers,
     setAddSelectedUsers,
@@ -83,12 +84,12 @@ const AddUserRolePopup = ({ isOpen, onClose, onRefresh }: AddUserRolePopupProps)
     if (isOpen) {
       OpenPopup(POPUP_ID);
 
-      void fetchAllUsers();
-
       if (organizationId !== undefined) {
+        void fetchAllUsers();
         void fetchRoles();
         void fetchOrganizationUnits();
       } else {
+        setAddUserOptions([]);
         setAddRoleOptions([]);
         setAddUnitOptions([]);
       }

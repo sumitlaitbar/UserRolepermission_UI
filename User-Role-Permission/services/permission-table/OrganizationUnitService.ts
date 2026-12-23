@@ -70,7 +70,7 @@ export const getOrganizationUnit = async (
      organizationUnitId: unit.details?.id ?? 0,
      organizationUnitName: unit.details?.name ?? "",
      organizationUnitType: unit.details?.type ?? "",
-     organizationUnitSubType: unit.details?.subType ?? null,
+     organizationUnitSubType: unit.details?.subType ?? "",
     }))
     .filter((unit)=>Number.isFinite(unit.organizationUnitId) && unit.organizationUnitId > 0);
 

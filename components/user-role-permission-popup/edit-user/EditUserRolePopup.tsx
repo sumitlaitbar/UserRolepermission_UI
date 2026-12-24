@@ -132,7 +132,7 @@ const EditUserRolePopup = ({
             <div className={style.submitWrapper}>
               <DsButton
                 id="SubmitOrganizationUnits"
-                label={isSaving ? "Saving..." : "Submit"}
+                label="Submit"
                 buttonSize="btnMedium"
                 buttonColor="btnPrimary"
                 buttonViewStyle="btnContained"

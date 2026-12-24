@@ -102,7 +102,6 @@ const EditUserRolePopup = ({
         onClose={handleRequestClose}
       >
         <div className={style.editContainer}>
-          <p>{`userId:${userId}`}</p>
           <div className={style.editContent}>
             {isPopupLoading ? (
               <Loader type="trail" isPageLoader label="Loading..." />

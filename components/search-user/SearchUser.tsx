@@ -16,7 +16,7 @@ const SearchUser = () => {
       <div className={style.searchField}>
         <DsGlobalSearch
           id="UserSearch"
-          placeholder="Search by users(eg.username,empId,domainId"
+          placeholder="Search by users(eg.username,empId,domainId)"
           containerClasses={style.fullWidthSearch}
           onSearch={setSearchedUsers}
           onClear={() => setSearchedUsers("")}

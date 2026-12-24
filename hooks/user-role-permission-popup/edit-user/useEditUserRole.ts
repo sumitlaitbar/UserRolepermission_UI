@@ -55,7 +55,7 @@
             () =>
               organizationUnits.map((unit) => ({
                 value: String(unit.organizationUnitId),
-                label: unit.organizationUnitName,
+                label: `${unit.organizationUnitName}-${unit.organizationUnitType}`,
               })),
             [organizationUnits]
           );
@@ -233,6 +233,7 @@
           setLocationsByRoleId({});
           setDraftLocationsByRowId({});
           setAssignmentFlags({});
+
           setAllLocationOptions(organizationUnitOptions);
 
           if (organizationId === undefined || organizationId === null) {

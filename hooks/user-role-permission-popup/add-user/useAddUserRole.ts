@@ -186,9 +186,7 @@ export const useAddUserRole = (
       const response = await getOrganizationUnit(organizationId);
 
       const options: DsSelectOption[] = (response ?? []).map((unit) => ({
-        label: `${unit.organizationUnitName}-${unit.organizationUnitType}(${
-          unit.organizationUnitSubType ? ` ${unit.organizationUnitSubType}` : ""
-        })`,
+        label: `${unit.organizationUnitName}-${unit.organizationUnitType}`,
         value: String(unit.organizationUnitId),
       }));
 

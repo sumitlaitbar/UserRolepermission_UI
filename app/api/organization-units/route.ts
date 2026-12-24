@@ -28,9 +28,7 @@ export async function POST(request: Request) {
           response.headers.get("content-type") || "application/json",
       },
     });
-  } catch (error) {
-    console.error("ERP Organization Unit API Error:", error);
-
+  } catch  {
     return NextResponse.json(
       {
         message: "Unable to connect to ERP Organization Unit API",

@@ -23,10 +23,17 @@
     
     "paths": {
       "@/*": ["./*"],
-      "@/Elements/*": ["./lib/Components/*"],
+      "@/components/*": ["./components/*"],
+      "@/constants/*": ["./constants/*"],
+      "@/context/*": ["./context/*"],
+      "@/fonts/*": ["./fonts/*"],
+      "@/hooks/*": ["./hooks/*"],
+      "@/services/*": ["./services/*"],
+      "@/types/*": ["./types/*"],
+      "@/utils/*": ["./utils/*"],
       "@/Common/*": ["./lib/Common/*"],
-      "@/lib/*": ["./lib/*"],
-      "@/fonts/*": ["./User-Role-Permission/fonts/*"]
+      "@/Elements/*": ["./lib/Elements/*"],
+      "@/lib/*": ["./lib/*"]
     }
   },
   "include": [
@@ -36,6 +43,6 @@
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
     "**/*.mts"
-, "User-Role-Permission/services/role/RoleServicests", "User-Role-Permission/services/user-role-permission-popup/add-user/addUserService"  ],
+  ],
   "exclude": ["node_modules"]
 }

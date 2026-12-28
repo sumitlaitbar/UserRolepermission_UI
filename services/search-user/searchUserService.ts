@@ -1,5 +1,6 @@
 
 import { BASE_URL } from "@/constants/env";
+import { getAllUsers } from "@/utilities/constants";
  interface GetSearchedUsers{
   searchTerm: string;
   organizationId: string | number | undefined;
@@ -11,7 +12,7 @@ import { BASE_URL } from "@/constants/env";
  }
 export const getUsers = async (filters:GetSearchedUsers) => {   
 
-  const url = `${BASE_URL}/api/users`;
+  const url = `${BASE_URL}${getAllUsers}`;
 
   if (!filters.searchTerm || filters.searchTerm.trim().length === 0 && !filters.organizationId) {
     return [];

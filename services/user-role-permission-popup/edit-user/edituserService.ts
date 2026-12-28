@@ -2,6 +2,7 @@
   import { BASE_URL } from "@/constants/env";
   import { UpdateUserRoleRequest, UpdateUserRoleResponse } from "@/types/edit-user/editUserRole.types";
   import { UserRoleApiResponse } from "@/types/type";
+import { getUsersData, updatePermissions } from "@/utilities/constants";
 
   // GET existing role assignments for selected user
   export const getUserRoles = async (
@@ -9,7 +10,7 @@
   ): Promise<UserRoleApiResponse[]> => {
     
       const response = await fetch(
-        `${BASE_URL}/api/user-roles/users-data`,
+        `${BASE_URL}${getUsersData}`,
         {
           method: "POST",
           headers: {
@@ -34,10 +35,10 @@
   ): Promise<UpdateUserRoleResponse> => {
 
       const response = await fetch(
-        `${BASE_URL}/api/user-roles`,
+        `${BASE_URL}${updatePermissions}`,
         {
           method: "PATCH",
-          headers: {
+          headers: {    
             "Content-Type": "application/json",
           },
           body: JSON.stringify({

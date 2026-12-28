@@ -1,5 +1,5 @@
 import { BASE_URL } from "@/constants/env";
-
+import { getAllOrganizations } from "@/utilities/constants";
 
 export interface OrganizationApiResponse {
     organizationName: string;
@@ -14,7 +14,7 @@ export interface OrganizationApiResponse {
 
 export const getOrganizations = async():Promise<OrganizationApiResponse[]> => {
     
-    const response = await fetch(`${BASE_URL}/api/Organizations`,{
+    const response = await fetch(`${BASE_URL}${getAllOrganizations}`,{
             method: "GET",
             headers:{
                 "Content-Type": "application/json",

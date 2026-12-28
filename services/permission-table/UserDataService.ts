@@ -1,5 +1,6 @@
 
   import { BASE_URL } from "@/constants/env";
+import { fetchAllAssignments, getAllUsers } from "@/utilities/constants";
 
   interface GetAllUsers {
     organizationId?: string | number;
@@ -20,7 +21,7 @@
     if(!filters.organizationId){
       return [];
     }
-      const url = `${BASE_URL}/api/users`;
+      const url = `${BASE_URL}${getAllUsers}`;
       const response = await fetch(url, {
         method: "POST",
         headers: {
@@ -53,7 +54,7 @@
     userIds: number[],
     organizationUnitIds: number[]
   ) => {
-    const url = `${BASE_URL}/api/user-roles/by-users`;
+    const url = `${BASE_URL}${fetchAllAssignments}`;
 
     const requestBody = {
       userIds,

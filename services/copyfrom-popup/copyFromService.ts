@@ -1,5 +1,6 @@
 import { BASE_URL } from "@/constants/env";
 import { CopyUserRolesApiResponse, CopyUserRolesPayload } from "@/hooks/user-role-permission-popup/copyfrom-popup/useCopyFrom";
+import { copyPermissions } from "@/utilities/constants";
 
 export const copyUserRoles = async (
   payload: CopyUserRolesPayload 
@@ -7,7 +8,7 @@ export const copyUserRoles = async (
   // Implementation for copying user roles
 
   const response = await fetch(
-    `${BASE_URL}/api/user-roles/copy`,
+    `${BASE_URL}${copyPermissions}`,
     {
       method: "PATCH",
       headers: {

@@ -1,0 +1,17 @@
+
+services:
+  permission_ui:
+    container_name: user_role_permission_UI_dev
+
+    build:
+      context: ./
+      dockerfile: Dockerfile
+
+    image: userrolepermissionui:0.0.0
+
+    ports:
+      - "3000:3000"
+
+    volumes:
+      - ./logs:/app/logs:rw
+      # - ./Default.config.json:/app/Default.config.json:ro

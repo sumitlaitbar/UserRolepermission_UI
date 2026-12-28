@@ -1,5 +1,6 @@
 
 import { BASE_URL } from "@/constants/env";
+import { getAllRoles, getRolesByAppId } from "@/utilities/constants";
 
 export interface RoleApiResponse {
   roleName: string;
@@ -12,7 +13,7 @@ export const getRoles = async (
 ): Promise<RoleApiResponse[]> => {
   if (organizationId === undefined) return [];
 
-  const response = await fetch(`${BASE_URL}/api/Roles`, {
+  const response = await fetch(`${BASE_URL}${getAllRoles}`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -37,7 +38,7 @@ export const getRolesByApps = async (
   if (!organizationId || appIds.length === 0) return [];
 
   const response = await fetch(
-    `${BASE_URL}/api/Roles/roles-by-apps`,
+    `${BASE_URL}${getRolesByAppId}`,
     {
       method: "POST",
       headers: {

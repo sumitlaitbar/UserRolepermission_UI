@@ -1,6 +1,6 @@
 import { BASE_URL } from "@/constants/env";
 import { RoleAppResponse } from "@/types/type";
-
+import { getAllApps, getAppsByRoleId } from "@/utilities/constants";
 
 export interface AppServiceApiResponse {
   appId: string | number;
@@ -52,7 +52,7 @@ export const  getApps = async (
  if(organizationId===undefined)return[];
 
   const uniqueRoleIds = normalizeRoleIds(roleIds)
-  const url=  `${BASE_URL}/api/apps`;
+  const url=  `${BASE_URL}${getAllApps}`;
   
    return postRequest<AppServiceApiResponse[]>(url,
     {
@@ -72,7 +72,7 @@ export const getAppsByRoleIds = async (
   if (organizationId===undefined || uniqueRoleIds.length === 0) {
     return [];
   }
-  const url = `${BASE_URL}/api/Roles/Apps`;
+  const url = `${BASE_URL}${getAppsByRoleId}`;
     
    return postRequest<RoleAppResponse[]>(url,
     {

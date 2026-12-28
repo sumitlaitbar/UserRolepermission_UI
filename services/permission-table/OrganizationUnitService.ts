@@ -2,6 +2,7 @@
 import {
   OrganizationUnit,
 } from "@/types/type";
+import { getAllOrganizationUnits } from "@/utilities/constants";
 
 interface OrganizationUnitApiItem {
   details?: {
@@ -23,7 +24,7 @@ interface OrganizationUnitApiResponse {
 export const getOrganizationUnit = async (
   organizationId: number
 ): Promise<OrganizationUnit[]> => {
-  const url = "/api/organization-units";
+  
 
   const requestBody = {
     OrganizationId: organizationId,
@@ -45,7 +46,7 @@ export const getOrganizationUnit = async (
   };
 
 
-    const response = await fetch(url, {
+    const response = await fetch(`${getAllOrganizationUnits}`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

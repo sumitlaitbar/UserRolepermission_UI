@@ -1,12 +1,13 @@
 
 import { BASE_URL } from "@/constants/env";
 import { AddUserRoleRequest, AddUserRoleResponse } from "@/types/add-user/addUserRole.types";
+import { createUserRoles } from "@/utilities/constants";
 
 export const addUserRoles = async (
   request: AddUserRoleRequest
 ): Promise<AddUserRoleResponse> => {
 
-    const response = await fetch(`${BASE_URL}/api/user-roles`, {
+    const response = await fetch(`${BASE_URL}${createUserRoles}`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

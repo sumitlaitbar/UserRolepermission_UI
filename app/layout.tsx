@@ -2,10 +2,7 @@ import type { ReactNode } from "react";
 import "@/lib/Common/globals.css";
 
 import { openSans } from "@/fonts/sans";
-import {
-  getConstants,
-  getPublicConstants,
-} from "@/lib/Common/constants-generation/api/constants-registry";
+import { getConstants } from "@/lib/Common/constants-generation/api/constants-registry";
 import { getPublicUrlRegistry } from "@/lib/Common/constants-generation/api/url-registry";
 import { ConstantsProvider } from "@/lib/Common/constants-generation/ui/utils";
 import { UrlRegistryProvider } from "@/lib/Common/constants-generation/ui/urlContext";

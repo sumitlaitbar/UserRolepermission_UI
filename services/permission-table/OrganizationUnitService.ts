@@ -1,8 +1,9 @@
 
+// import { gatewayFetch } from "@/lib/Common/constants-generation/ui/urlContext";
 import {
   OrganizationUnit,
 } from "@/types/type";
-import { getAllOrganizationUnits } from "@/utilities/constants";
+import { getOrganizationUnits } from "@/utilities/constants";
 
 interface OrganizationUnitApiItem {
   details?: {
@@ -21,14 +22,13 @@ interface OrganizationUnitApiResponse {
   };
 }
 
+
 export const getOrganizationUnit = async (
   organizationId: number
 ): Promise<OrganizationUnit[]> => {
-  
 
-  const requestBody = {
-    OrganizationId: organizationId,
-    Filters: [
+  const filters=
+     [
       {
         FilterBy: "ORGANIZATION_UNIT_TYPE",
         FilterValue: "DEPOT",
@@ -41,12 +41,15 @@ export const getOrganizationUnit = async (
         FilterBy: "ORGANIZATION_UNIT_TYPE",
         FilterValue: "FACTORY",
       },
-    ],
-    ResponseLevel: 1,
-  };
+    ];
 
-
-    const response = await fetch(`${getAllOrganizationUnits}`, {
+    const requestBody = {
+      organizationId: organizationId || 0,
+      filters,
+      responseLevel: 1,
+    };
+  
+    const response = await fetch(`${getOrganizationUnits}`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -62,7 +65,7 @@ export const getOrganizationUnit = async (
         `Failed to fetch organization units. Status: ${response.status}`
       );
     }
-
+         
     const data: OrganizationUnitApiResponse = await response.json();
     
     const rawunits = data?.result?.organization?.units ?? [];

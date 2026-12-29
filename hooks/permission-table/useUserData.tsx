@@ -1,3 +1,4 @@
+/* eslint-disable max-lines-per-function */
 import { useUserRolePermissionContext } from "@/context/UserRolePermissionContext";
 import { getOrganizationUnit } from "@/services/permission-table/OrganizationUnitService";
 import { getAllusers, getUserRolesByUsers } from "@/services/permission-table/UserDataService";
@@ -112,7 +113,7 @@ const useUserData = () => {
     return () => {
       isMounted = false;
     };
-  }, [organizationId, setOrganizationUnits]);
+  }, [organizationId, setOrganizationUnits, users]);
 
   // Fetch users using organization, role and app filters.
   useEffect(() => {

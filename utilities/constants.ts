@@ -1,7 +1,17 @@
 
-export const userRolePermissionURL = "http://localhost:5041"
+// export const userRolePermissionURL = "http://localhost:5041"
 
-export const getAllOrganizationUnits = "/api/organization-units";
+export const userRolePermissionURL = "172.145.1.111:7017" //dev
+
+export const MasterBaseUrlDev= "https://dev-erp-internal-api.ipca.com/erp-master" //dev
+
+export const MasterBaseUrlTest1= "https://test1-erp-internal-api.ipca.com/erp-master" //test1
+
+export const MasterBaseUrlTest2= "https://test2-erp-internal-api.ipca.com/erp-master" //test2
+
+export const filtersOrgUnits ="/api/organization-units/filters"; // master base url endpoint
+
+export const getOrganizationUnits = "/api/organization-units"; //for internal route
 
 export const getAllOrganizations= "/api/organizations";
 
